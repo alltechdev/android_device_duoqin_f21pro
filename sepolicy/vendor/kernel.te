@@ -4,3 +4,8 @@ type vendor_f21_gpu_firmware_file, vendor_file_type, file_type;
 allow kernel vendor_file:dir search;
 allow kernel vendor_f21_gpu_firmware_file:file r_file_perms;
 allow kernel vendor_f21_gpu_firmware_file:system firmware_load;
+
+# MT6761 connectivity MCU, Bluetooth and Wi-Fi firmware.
+type vendor_f21_conn_firmware_file, vendor_file_type, file_type;
+allow kernel vendor_f21_conn_firmware_file:file r_file_perms;
+allow kernel vendor_f21_conn_firmware_file:system firmware_load;
