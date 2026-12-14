@@ -56,3 +56,11 @@ set_prop(rild, vendor_f21_ims_input_prop)
 get_prop(vendor_f21_gsm0710muxd, vendor_f21_ims_input_prop)
 get_prop(vendor_f21_ccci_mdinit, vendor_f21_ims_input_prop)
 get_prop(radio, vendor_f21_ims_input_prop)
+
+# The RIL updates IMS settings after reading SIM provisioning.
+vendor_restricted_prop(vendor_f21_ims_state_prop)
+set_prop(vendor_init, vendor_f21_ims_state_prop)
+set_prop(rild, vendor_f21_ims_state_prop)
+get_prop(radio, vendor_f21_ims_state_prop)
+get_prop(vendor_f21_gsm0710muxd, vendor_f21_ims_state_prop)
+get_prop(vendor_f21_ccci_mdinit, vendor_f21_ims_state_prop)

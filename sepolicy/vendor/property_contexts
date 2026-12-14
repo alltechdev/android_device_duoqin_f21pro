@@ -42,7 +42,10 @@ persist.vendor.ims_support    u:object_r:vendor_f21_md_config_prop:s0 exact stri
 persist.vendor.mtk_dynamic_ims_switch    u:object_r:vendor_f21_md_config_prop:s0 exact string
 persist.vendor.mims_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
 persist.vendor.volte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
-persist.vendor.mtk.volte.enable    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.mtk.volte.enable    u:object_r:vendor_f21_ims_state_prop:s0 exact string
+persist.vendor.mtk.vilte.enable    u:object_r:vendor_f21_ims_state_prop:s0 exact string
+persist.vendor.mtk.wfc.enable    u:object_r:vendor_f21_ims_state_prop:s0 exact string
+persist.vendor.radio.volte_state    u:object_r:vendor_f21_ims_state_prop:s0 exact string
 persist.vendor.mtk_ct_volte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
 persist.vendor.radio.c_capability_slot    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.radio.mtk_data_type    u:object_r:vendor_f21_ril_prop:s0 exact string
