@@ -2,8 +2,9 @@
 
 LineageOS 24 (Android 17) boots to the launcher with
 [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
-With manual modem startup, the SIM loads and LTE registers briefly.
-Voice and mobile data remain unavailable. Wi-Fi receives beacons.
+With manual modem startup, the SIM loads and mobile data passes traffic
+over LTE. Service drops about five minutes after boot. Voice and IMS
+registration remain unavailable. Wi-Fi receives beacons.
 Association, Bluetooth, audio and suspend still need testing.
 
 ## Build inputs
@@ -18,10 +19,13 @@ Association, Bluetooth, audio and suspend still need testing.
 - Build the [IMS app](radio/ims/) from the same firmware before running Soong.
 
 From the workspace root, apply the [DRM composer patch](graphics/drm_hwcomposer.patch)
-once for the PowerVR buffer layout and display retries.
+and [carrier patch](radio/f21-carrier.patch) once. The latter restores
+the F21 USA 6.1.3 VoLTE provisioning default for the Verizon fallback
+profile on this device.
 
 ```sh
 git -C external/drm_hwcomposer apply "$PWD/device/duoqin/f21pro/graphics/drm_hwcomposer.patch"
+git -C packages/apps/CarrierConfig apply "$PWD/device/duoqin/f21pro/radio/f21-carrier.patch"
 (cd device/duoqin/f21pro && ./extract-files.py /path/to/dump)
 source build/envsetup.sh
 lunch lineage_f21pro-cp2a-userdebug

@@ -1,0 +1,26 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index cd03659..9e34369 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -17,4 +17,4 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-     android:versionCode="1"
+-     android:versionName="1.0.0"
++     android:versionCode="2"
++     android:versionName="1.0.1"
+      package="com.android.carrierconfig">
+diff --git a/assets/carrier_config_carrierid_1839_Verizon-Wireless.xml b/assets/carrier_config_carrierid_1839_Verizon-Wireless.xml
+index d4b6997..21419b8 100644
+--- a/assets/carrier_config_carrierid_1839_Verizon-Wireless.xml
++++ b/assets/carrier_config_carrierid_1839_Verizon-Wireless.xml
+@@ -1,2 +1,3 @@
+ <?xml version="1.0" encoding="utf-8" standalone="yes"?>
++<carrier_config_list>
+ <carrier_config>
+@@ -220 +221,6 @@
+ </carrier_config>
++<!-- F21 USA 6.1.3 MtkCarrierConfig, only when this profile is selected. -->
++<carrier_config device="f21pro">
++    <boolean name="carrier_volte_provisioning_required_bool" value="false"/>
++</carrier_config>
++</carrier_config_list>
