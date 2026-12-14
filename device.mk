@@ -26,6 +26,8 @@ PRODUCT_COPY_FILES += \
 # The built-in touch driver requests both files before the first-stage root switch.
 PRODUCT_PACKAGES += stock-gsl3680.records-le.bin stock-gsl3680.config-le.bin
 
+PRODUCT_PACKAGES += f21-wifi-nvram
+
 # cfg80211 loads the signed database before vendor is mounted.
 PRODUCT_COPY_FILES += \
     external/wireless-regdb/regulatory.db:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/regulatory.db \

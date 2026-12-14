@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+on property:vendor.service.nvram_init=Ready
+    start vendor.f21-wifi-nvram
+
+service vendor.f21-wifi-nvram /vendor/bin/f21-wifi-nvram
+    class core
+    user root
+    group system
+    disabled
+    oneshot

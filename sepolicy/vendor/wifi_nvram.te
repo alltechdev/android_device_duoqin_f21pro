@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+type vendor_f21_wifi_nvram, domain;
+type vendor_f21_wifi_nvram_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_sysfs_wifi_nvram, fs_type, sysfs_type;
+init_daemon_domain(vendor_f21_wifi_nvram)
+
+allow vendor_f21_wifi_nvram { mnt_vendor_file nvdata_file sysfs }:dir search;
+allow vendor_f21_wifi_nvram nvdata_file:file { getattr open read };
+allow vendor_f21_wifi_nvram vendor_f21_sysfs_wifi_nvram:file { open write };

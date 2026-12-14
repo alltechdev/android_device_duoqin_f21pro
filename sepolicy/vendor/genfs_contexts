@@ -10,3 +10,4 @@ genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-tcpc. u:object
 
 genfscon proc /ged u:object_r:vendor_f21_proc_ged:s0
 genfscon sysfs /kernel/ccci u:object_r:vendor_f21_sysfs_ccci:s0
+genfscon sysfs /devices/platform/18002000.consys/wlan_nvram u:object_r:vendor_f21_sysfs_wifi_nvram:s0

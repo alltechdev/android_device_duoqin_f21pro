@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_binary {
+    name: "f21-wifi-nvram",
+    vendor: true,
+    srcs: ["nvram.c"],
+    init_rc: ["f21-wifi-nvram.rc"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}
