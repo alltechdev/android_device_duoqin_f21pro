@@ -33,6 +33,7 @@ type vendor_f21_volte_ut_socket, file_type;
 allow init vendor_f21_volte_ut_socket:sock_file create_file_perms;
 type vendor_f21_ccci_imsm_device, dev_type;
 type vendor_f21_ccci_imsa_device, dev_type;
+type vendor_f21_ccci_imsc_device, dev_type;
 
 vendor_internal_prop(vendor_f21_volte_status_prop)
 vendor_internal_prop(vendor_f21_volte_prop)
@@ -44,11 +45,15 @@ set_prop(vendor_f21_volte_imcb, vendor_f21_volte_prop)
 get_prop(rild, vendor_f21_volte_prop)
 allow vendor_f21_volte_imsm_93 vendor_f21_ccci_imsm_device:chr_file rw_file_perms;
 allow vendor_f21_volte_imcb vendor_f21_ccci_imsa_device:chr_file rw_file_perms;
+allow vendor_f21_volte_imcb vendor_f21_ccci_imsc_device:chr_file rw_file_perms;
 allow vendor_f21_volte_imsm_93 vendor_f21_mux_links:dir rw_dir_perms;
 allow vendor_f21_volte_imsm_93 vendor_f21_mux_links:lnk_file create_file_perms;
 allow vendor_f21_volte_imsm_93 devpts:chr_file { rw_file_perms setattr };
-allow vendor_f21_volte_imcb vendor_f21_mux_links:dir search;
-allow vendor_f21_volte_imcb vendor_f21_mux_links:lnk_file read;
+# IMCB discovers the CCCI layout and publishes the three IMS PTYs.
+r_dir_file(vendor_f21_volte_imcb, vendor_f21_sysfs_ccci)
+allow vendor_f21_volte_imcb vendor_f21_mux_links:dir { search write add_name remove_name };
+allow vendor_f21_volte_imcb vendor_f21_mux_links:lnk_file { create read getattr unlink };
+allow vendor_f21_volte_imcb devpts:chr_file setattr;
 allow vendor_f21_volte_imsm_93 self:capability net_admin;
 allow vendor_f21_volte_imcb self:capability2 wake_alarm;
 allow vendor_f21_volte_stack self:capability net_admin;

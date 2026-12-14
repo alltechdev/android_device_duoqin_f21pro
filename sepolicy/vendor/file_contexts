@@ -67,3 +67,4 @@
 /dev/socket/volte_ut    u:object_r:vendor_f21_volte_ut_socket:s0
 /dev/ccci_imsm    u:object_r:vendor_f21_ccci_imsm_device:s0
 /dev/ccci_imsa    u:object_r:vendor_f21_ccci_imsa_device:s0
+/dev/ccci_imsc    u:object_r:vendor_f21_ccci_imsc_device:s0
