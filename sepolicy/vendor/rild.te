@@ -12,6 +12,7 @@ get_prop(rild, vendor_f21_ril_start_prop)
 get_prop(vendor_f21_ccci_mdinit, vendor_f21_ril_start_prop)
 vendor_internal_prop(vendor_f21_ril_ctl_prop)
 add_hwservice(rild, vendor_f21_radio_ex_hwservice)
+allow radio vendor_f21_radio_ex_hwservice:hwservice_manager find;
 set_prop(vendor_f21_gsm0710muxd, vendor_f21_ril_ctl_prop)
 set_prop(vendor_f21_ccci_mdinit, vendor_f21_ril_ctl_prop)
 set_prop(rild, vendor_f21_ril_prop)
@@ -31,7 +32,8 @@ allow rild devpts:chr_file rw_file_perms;
 allow rild vendor_f21_ccci_ioctl_device:chr_file rw_file_perms;
 allow rild vendor_f21_ccci_status_device:chr_file rw_file_perms;
 
-vendor_internal_prop(vendor_f21_md_config_prop)
+vendor_restricted_prop(vendor_f21_md_config_prop)
+get_prop(radio, vendor_f21_md_config_prop)
 set_prop(vendor_init, vendor_f21_md_config_prop)
 vendor_internal_prop(vendor_f21_md_status_prop)
 vendor_internal_prop(vendor_f21_fsd_ctl_prop)
@@ -46,3 +48,11 @@ get_prop(vendor_f21_ccci_fsd, vendor_f21_md_status_prop)
 get_prop(vendor_f21_gsm0710muxd, radio_control_prop)
 type vendor_f21_xcap_device, dev_type;
 allow rild vendor_f21_xcap_device:chr_file rw_file_perms;
+
+# MMTEL runs under the platform phone UID. Keep unrelated RIL state private.
+vendor_restricted_prop(vendor_f21_ims_input_prop)
+set_prop(vendor_init, vendor_f21_ims_input_prop)
+set_prop(rild, vendor_f21_ims_input_prop)
+get_prop(vendor_f21_gsm0710muxd, vendor_f21_ims_input_prop)
+get_prop(vendor_f21_ccci_mdinit, vendor_f21_ims_input_prop)
+get_prop(radio, vendor_f21_ims_input_prop)

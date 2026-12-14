@@ -20,7 +20,6 @@ ctl.start$vendor.ccci_fsd    u:object_r:vendor_f21_fsd_ctl_prop:s0 exact string
 vendor.mtk.md1.status    u:object_r:vendor_f21_md_status_prop:s0 exact string
 vendor.ril.muxreport.run    u:object_r:vendor_f21_mux_prop:s0 exact string
 persist.vendor.radio.msimmode    u:object_r:vendor_f21_msim_prop:s0 exact string
-persist.vendor.radio.simswitch    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.radio.wfc_state    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.gsm.sim.slot.lock.card.valid    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.gsm.sim.slot.lock.policy    u:object_r:vendor_f21_ril_prop:s0 exact string
@@ -37,7 +36,6 @@ persist.vendor.mims_support    u:object_r:vendor_f21_md_config_prop:s0 exact str
 persist.vendor.volte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
 persist.vendor.mtk.volte.enable    u:object_r:vendor_f21_md_config_prop:s0 exact string
 persist.vendor.mtk_ct_volte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
-ro.vendor.md_mims_support    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.radio.c_capability_slot    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.radio.mtk_data_type    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.ss.modem_version    u:object_r:vendor_f21_ril_prop:s0 exact string
@@ -46,10 +44,8 @@ vendor.gsm.project.baseband    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.ril.ct3g    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.ril.eboot    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.ril.fulluicctype    u:object_r:vendor_f21_gsm_prop:s0 exact string
-vendor.gsm.ril.uicc.mccmnc    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.ril.uicctype    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.serial    u:object_r:vendor_f21_gsm_prop:s0 exact string
-vendor.gsm.sim.ril.testsim    u:object_r:vendor_f21_gsm_prop:s0 exact string
 persist.vendor.radio.ls1icid    u:object_r:vendor_f21_gsm_prop:s0 exact string
 persist.vendor.radio.raf1    u:object_r:vendor_f21_gsm_prop:s0 exact string
 persist.vendor.radio.ss.hashed_last_iccid1    u:object_r:vendor_f21_gsm_prop:s0 exact string
@@ -71,3 +67,11 @@ vendor.gsm.sim.ril.phbready    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.volte_md_status    u:object_r:vendor_f21_volte_status_prop:s0 exact string
 vendor.ril.volte.    u:object_r:vendor_f21_volte_prop:s0 prefix string
 init.svc.vendor.volte_imcb    u:object_r:vendor_f21_imcb_service_prop:s0 exact string
+persist.vendor.radio.simswitch    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+ro.vendor.md_mims_support    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+vendor.gsm.ril.uicc.mccmnc    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+vendor.gsm.sim.ril.testsim    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+vendor.ril.imsconfig.force.notify    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+vendor.ril.simswitch.no_reset_support    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+vendor.ril.special.ecclist    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+vendor.ril.special.ecclist1    u:object_r:vendor_f21_ims_input_prop:s0 exact string
