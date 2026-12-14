@@ -41,6 +41,15 @@ ro.vendor.md_mims_support    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.radio.c_capability_slot    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.radio.mtk_data_type    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.ss.modem_version    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.gsm.gcf.testmode    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.project.baseband    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.ril.ct3g    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.ril.eboot    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.ril.fulluicctype    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.ril.uicc.mccmnc    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.ril.uicctype    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.serial    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.sim.ril.testsim    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.sim.ril.phbready    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.volte_md_status    u:object_r:vendor_f21_volte_status_prop:s0 exact string
 vendor.ril.volte.    u:object_r:vendor_f21_volte_prop:s0 prefix string
