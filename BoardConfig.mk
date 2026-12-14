@@ -97,3 +97,6 @@ DEVICE_MANIFEST_FILE += device/duoqin/f21pro/radio/manifest.xml
 include device/duoqin/f21pro/audio/BoardConfigAudio.mk
 
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
+
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true

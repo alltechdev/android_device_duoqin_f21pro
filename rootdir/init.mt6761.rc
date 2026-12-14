@@ -40,6 +40,9 @@ on late-fs
     mount_all /vendor/etc/fstab.mt6761 --late
 
 on post-fs-data
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
     chown system system /mnt/vendor/nvcfg
     chmod 0771 /mnt/vendor/nvcfg
     chown root system /mnt/vendor/nvdata

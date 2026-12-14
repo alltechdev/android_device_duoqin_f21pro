@@ -26,7 +26,9 @@ PRODUCT_COPY_FILES += \
 # The built-in touch driver requests both files before the first-stage root switch.
 PRODUCT_PACKAGES += stock-gsl3680.records-le.bin stock-gsl3680.config-le.bin
 
-PRODUCT_PACKAGES += f21-wifi-nvram
+PRODUCT_PACKAGES += f21-wifi-nvram wpa_supplicant f21-wpa_supplicant.conf
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml
 
 # cfg80211 loads the signed database before vendor is mounted.
 PRODUCT_COPY_FILES += \

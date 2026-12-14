@@ -6,3 +6,12 @@ cc_binary {
     init_rc: ["f21-wifi-nvram.rc"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
+
+prebuilt_etc {
+    name: "f21-wpa_supplicant.conf",
+    filename: "wpa_supplicant.conf",
+    src: ":wpa_supplicant_conf_gen",
+    sub_dir: "wifi",
+    vendor: true,
+    licenses: ["external_wpa_supplicant_8_license"],
+}
