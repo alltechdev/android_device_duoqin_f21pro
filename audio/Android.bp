@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "libf21_audio_compat",
+    vendor: true,
+    compile_multilib: "32",
+    cpp_std: "c++17",
+    srcs: ["AudioCompat.cpp"],
+    shared_libs: ["libbase"],
+    header_libs: ["libaudio_system_headers"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

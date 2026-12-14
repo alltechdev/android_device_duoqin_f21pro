@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# F21 USA 6.1.3 stores runtime mixer parameters here.
+on post-fs-data
+    mkdir /data/vendor/audiohal 0771 system audio

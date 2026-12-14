@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+type vendor_f21_audiohal_data_file, file_type, data_file_type;
+allow hal_audio_default vendor_f21_audiohal_data_file:dir create_dir_perms;
+allow hal_audio_default vendor_f21_audiohal_data_file:file create_file_perms;
