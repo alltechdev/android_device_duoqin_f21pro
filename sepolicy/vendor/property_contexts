@@ -26,3 +26,17 @@ vendor.gsm.sim.slot.lock.service.capability    u:object_r:vendor_f21_ril_prop:s0
 vendor.gsm.sim.slot.lock.state    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.ims.eims.pdn.info    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.sms.md.ready    u:object_r:vendor_f21_ril_prop:s0 exact string
+ro.vendor.mtk_data_config    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.mtk_ps1_rat    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.md_auto_setup_ims    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.ims_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.mtk_dynamic_ims_switch    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.mims_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.volte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.mtk.volte.enable    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.mtk_ct_volte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.md_mims_support    u:object_r:vendor_f21_ril_prop:s0 exact string
+persist.vendor.radio.c_capability_slot    u:object_r:vendor_f21_ril_prop:s0 exact string
+persist.vendor.radio.mtk_data_type    u:object_r:vendor_f21_ril_prop:s0 exact string
+persist.vendor.ss.modem_version    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.gsm.sim.ril.phbready    u:object_r:vendor_f21_ril_prop:s0 exact string

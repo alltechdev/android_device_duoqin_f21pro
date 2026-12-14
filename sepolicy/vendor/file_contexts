@@ -55,3 +55,4 @@
 /(vendor|system/vendor)/bin/hw/mtkfusionrild    u:object_r:rild_exec:s0
 /data/vendor/radio(/.*)?    u:object_r:vendor_f21_radio_data:s0
 /dev/socket/(sap_uim_socket1|rild-oem|volte_imsvt1|rild-atci)    u:object_r:rild_socket:s0
+/dev/ccci_ss_xcap    u:object_r:vendor_f21_xcap_device:s0

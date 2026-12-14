@@ -20,3 +20,4 @@
 /dev/ccci_ipc_5 0660 radio radio
 /dev/ccci_ipc_9 0660 radio radio
 /dev/ttyC0 0660 radio radio
+/dev/ccci_ss_xcap 0660 radio radio

@@ -88,3 +88,12 @@ PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_sim_card_onoff=3
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.sim_refresh_reset_by_modem=1
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_external_sim_only_slots=0
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_single_bin_modem_support=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_data_config=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_ps1_rat=Lf/Lt/W/G
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.md_auto_setup_ims=1
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.ims_support=1
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_dynamic_ims_switch=1
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.mims_support=2
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.volte_support=1
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk.volte.enable=1
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_ct_volte_support=1
