@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# F21 USA 6.1.3 Fusion RIL uses the platform rild HAL domain.
+type vendor_f21_radio_data, file_type, data_file_type;
+type vendor_f21_radio_ex_hwservice, hwservice_manager_type, protected_hwservice;
+vendor_internal_prop(vendor_f21_ril_prop)
+vendor_internal_prop(vendor_f21_ril_start_prop)
+set_prop(vendor_f21_gsm0710muxd, vendor_f21_ril_start_prop)
+get_prop(rild, vendor_f21_ril_start_prop)
+get_prop(vendor_f21_ccci_mdinit, vendor_f21_ril_start_prop)
+vendor_internal_prop(vendor_f21_ril_ctl_prop)
+add_hwservice(rild, vendor_f21_radio_ex_hwservice)
+set_prop(vendor_f21_gsm0710muxd, vendor_f21_ril_ctl_prop)
+set_prop(vendor_f21_ccci_mdinit, vendor_f21_ril_ctl_prop)
+set_prop(rild, vendor_f21_ril_prop)
+set_prop(vendor_init, vendor_f21_ril_prop)
+get_prop(vendor_f21_gsm0710muxd, vendor_f21_ril_prop)
+get_prop(vendor_f21_ccci_mdinit, vendor_f21_ril_prop)
+vndbinder_use(rild)
+set_prop(rild, vendor_f21_mux_prop)
+vendor_internal_prop(vendor_f21_msim_prop)
+set_prop(rild, vendor_f21_msim_prop)
+allow rild vendor_f21_radio_data:dir create_dir_perms;
+allow rild vendor_f21_radio_data:file create_file_perms;
+allow rild vendor_f21_mux_links:dir search;
+allow rild vendor_f21_mux_links:lnk_file read;
+allow rild devpts:chr_file rw_file_perms;
+allow rild vendor_f21_ccci_ioctl_device:chr_file rw_file_perms;
+allow rild vendor_f21_ccci_status_device:chr_file rw_file_perms;
+
+vendor_internal_prop(vendor_f21_md_config_prop)
+set_prop(vendor_init, vendor_f21_md_config_prop)
+vendor_internal_prop(vendor_f21_md_status_prop)
+vendor_internal_prop(vendor_f21_fsd_ctl_prop)
+get_prop(vendor_f21_gsm0710muxd, vendor_f21_md_config_prop)
+get_prop(vendor_f21_ccci_mdinit, vendor_f21_md_config_prop)
+get_prop(rild, vendor_f21_md_config_prop)
+set_prop(vendor_f21_ccci_mdinit, vendor_f21_md_status_prop)
+set_prop(vendor_f21_ccci_mdinit, vendor_f21_fsd_ctl_prop)
+get_prop(vendor_f21_gsm0710muxd, vendor_f21_md_status_prop)
+get_prop(rild, vendor_f21_md_status_prop)
+get_prop(vendor_f21_gsm0710muxd, radio_control_prop)

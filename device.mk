@@ -47,6 +47,9 @@ PRODUCT_COPY_FILES += device/duoqin/f21pro/rootdir/init.f21.lights.rc:$(TARGET_C
 
 $(call inherit-product, vendor/duoqin/f21pro/f21pro-vendor.mk)
 
+# Fusion RIL and its radio extensions share the vendor Binder driver.
+PRODUCT_PACKAGES += vndservicemanager
+
 # The F21 USA image uses software Keymaster 4.0 and Gatekeeper 1.0.
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.0-service \
@@ -65,3 +68,16 @@ PRODUCT_COPY_FILES += device/duoqin/f21pro/powerhint.json:$(TARGET_COPY_OUT_VEND
 PRODUCT_VENDOR_PROPERTIES += \
     dalvik.vm.heapgrowthlimit=256m \
     dalvik.vm.heapsize=512m
+
+# Android 17 includes calling, messaging, data and subscription in the GSM file.
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml
+
+# F21 USA 6.1.3 modem selection and single-SIM configuration.
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_md1_support=9
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_protocol1_rat_config=Lf/Lt/W/G
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.radio.max.multisim=ss
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_ril_mode=c6m_1rild
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_sim_card_onoff=3
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.sim_refresh_reset_by_modem=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_external_sim_only_slots=0
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_single_bin_modem_support=1

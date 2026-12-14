@@ -91,6 +91,7 @@ BOARD_VENDOR_SEPOLICY_DIRS += device/duoqin/f21pro/sepolicy/vendor
 
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/graphics/manifest.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/manifest_keymaster.xml
+DEVICE_MANIFEST_FILE += device/duoqin/f21pro/radio/manifest.xml
 
 include device/duoqin/f21pro/audio/BoardConfigAudio.mk
 

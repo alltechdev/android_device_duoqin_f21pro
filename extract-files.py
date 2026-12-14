@@ -45,6 +45,8 @@ def vulkan_fixup():
 
 
 fixups = {
+    # Binder needs Android 17 String16 before libmtkutils exports its legacy ABI.
+    'vendor/bin/hw/mtkfusionrild': blob_fixup().add_needed('libutils.so'),
     ('vendor/lib/libsysenv.so', 'vendor/lib64/libsysenv.so', 'vendor/lib64/libnvram.so'):
         blob_fixup().add_needed('libf21_radio_compat.so'),
     (

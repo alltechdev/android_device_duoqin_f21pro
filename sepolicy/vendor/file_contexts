@@ -52,3 +52,6 @@
 /(vendor|system/vendor)/bin/nvram_daemon    u:object_r:vendor_f21_nvram_daemon_exec:s0
 /(vendor|system/vendor)/bin/gsm0710muxd    u:object_r:vendor_f21_gsm0710muxd_exec:s0
 /dev/radio(/.*)?    u:object_r:vendor_f21_mux_links:s0
+/(vendor|system/vendor)/bin/hw/mtkfusionrild    u:object_r:rild_exec:s0
+/data/vendor/radio(/.*)?    u:object_r:vendor_f21_radio_data:s0
+/dev/socket/(sap_uim_socket1|rild-oem|volte_imsvt1|rild-atci)    u:object_r:rild_socket:s0
