@@ -88,6 +88,7 @@ BOARD_AVB_SYSTEM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 BOARD_AVB_VENDOR_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 
 BOARD_VENDOR_SEPOLICY_DIRS += device/duoqin/f21pro/sepolicy/vendor
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/duoqin/f21pro/sepolicy/system_ext/private
 
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/graphics/manifest.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/manifest_keymaster.xml

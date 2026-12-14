@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+// Local F21 USA 6.1.3 IMS app adapted for Android 17.
+android_app_import {
+    name: "F21ImsService",
+    apk: "F21ImsService.apk",
+    certificate: "platform",
+    privileged: true,
+    optional_uses_libs: [
+        "com.mediatek.op.ims.common",
+        "com.mediatek.ims.oemplugin",
+        "com.mediatek.ims.plugin",
+        "com.mediatek.ims.legacy",
+        "com.mediatek.wfo.legacy",
+    ],
+    dex_preopt: {
+        enabled: false,
+    },
+}

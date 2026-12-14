@@ -71,6 +71,9 @@ PRODUCT_VENDOR_PROPERTIES += \
 
 # Android 17 includes calling, messaging, data and subscription in the GSM file.
 PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml
+PRODUCT_PACKAGES += F21ImsService
+PRODUCT_COPY_FILES += device/duoqin/f21pro/radio/ims/privapp-permissions-com.mediatek.ims.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-com.mediatek.ims.xml
 
 # F21 USA 6.1.3 modem selection and single-SIM configuration.
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_md1_support=9
