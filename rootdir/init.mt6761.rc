@@ -78,8 +78,11 @@ service vendor.ccci_rpcd /vendor/bin/ccci_rpcd 0
     group radio system
     oneshot
 
-# F21 USA 6.1.3 init.cccimdinit.rc. Start only after the MD1 transports
-# have been checked. The monitor descriptor owns modem power until close.
+# F21 USA 6.1.3 init.cccimdinit.rc. The monitor owns modem power.
+# Wait for Android, calibration and both handshake services before opening it.
+on property:sys.boot_completed=1 && property:vendor.service.nvram_init=Ready && property:init.svc.vendor.ccci_fsd=running && property:init.svc.vendor.ccci_rpcd=running
+    start vendor.ccci_mdinit
+
 service vendor.ccci_mdinit /vendor/bin/ccci_mdinit 0
     user system
     group radio system

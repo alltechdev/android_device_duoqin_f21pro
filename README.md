@@ -2,8 +2,9 @@
 
 LineageOS 24 (Android 17) boots to the launcher with
 [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
-With manual modem startup, the SIM loads, IMS registers and LTE data
-passes traffic. Call audio and messaging still need verification.
+The modem starts automatically. The SIM loads, IMS registers and LTE
+data passes traffic. Outgoing calls connect. Two-way audio, incoming
+calls and message delivery still need verification.
 Wi-Fi receives beacons. Association, Bluetooth, audio and suspend
 remain under test.
 
