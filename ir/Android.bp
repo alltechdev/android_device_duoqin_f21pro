@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_binary {
+    name: "android.hardware.ir-service.f21pro",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["ir.rc"],
+    vintf_fragments: ["ir.xml"],
+    srcs: ["main.cpp"],
+    shared_libs: [
+        "android.hardware.ir-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+    ],
+}
