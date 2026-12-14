@@ -99,3 +99,11 @@ PRODUCT_VENDOR_PROPERTIES += persist.vendor.mims_support=2
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.volte_support=1
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk.volte.enable=1
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_ct_volte_support=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_lte_support=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.sim_me_lock_mode=0
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.counter=150
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.off.counter=50
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.r8.counter=150
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.off.r8.counter=50
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_wfc_support=1
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.vilte_support=0

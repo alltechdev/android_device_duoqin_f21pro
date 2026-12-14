@@ -27,6 +27,14 @@ vendor.gsm.sim.slot.lock.service.capability    u:object_r:vendor_f21_ril_prop:s0
 vendor.gsm.sim.slot.lock.state    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.ims.eims.pdn.info    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.sms.md.ready    u:object_r:vendor_f21_ril_prop:s0 exact string
+ro.vendor.mtk_lte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.sim_me_lock_mode    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.radio.fd.counter    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.radio.fd.off.counter    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.radio.fd.r8.counter    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.radio.fd.off.r8.counter    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.mtk_wfc_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.vilte_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
 ro.vendor.mtk_data_config    u:object_r:vendor_f21_md_config_prop:s0 exact string
 ro.vendor.mtk_ps1_rat    u:object_r:vendor_f21_md_config_prop:s0 exact string
 ro.vendor.md_auto_setup_ims    u:object_r:vendor_f21_md_config_prop:s0 exact string
