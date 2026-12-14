@@ -2,3 +2,8 @@
 
 # Match the F21 USA sync-fence device used by libsrv_um.
 /dev/pvr_sync 0666 root root
+
+# F21 USA 6.1.3 assigns the CCCI filesystem transport to radio.
+/dev/ccci_fs 0660 radio radio
+/dev/ccci_md1_sta 0660 radio radio
+/dev/ccci_mdx_sta 0660 radio radio

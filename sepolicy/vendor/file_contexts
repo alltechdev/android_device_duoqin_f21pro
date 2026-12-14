@@ -33,3 +33,12 @@
 /(vendor|system/vendor)/firmware/soc1_0_(ram_(bt|wifi|mcu)|patch_mcu)_1_1_hdr\.bin    u:object_r:vendor_f21_conn_firmware_file:s0
 /(vendor|system/vendor)/firmware/WIFI_RAM_CODE_soc1_0_1_1\.bin    u:object_r:vendor_f21_conn_firmware_file:s0
 /(vendor|system/vendor)/firmware/(WMT_SOC|BT_FW)\.cfg    u:object_r:vendor_f21_conn_firmware_file:s0
+
+/(vendor|system/vendor)/bin/ccci_fsd    u:object_r:vendor_f21_ccci_fsd_exec:s0
+/dev/ccci_fs    u:object_r:vendor_f21_ccci_fs_device:s0
+/dev/ccci_md[1x]_sta    u:object_r:vendor_f21_ccci_status_device:s0
+/data/vendor/mdlpm(/.*)?    u:object_r:vendor_f21_md_data_file:s0
+/mnt/vendor/nvcfg(/.*)?    u:object_r:nvcfg_file:s0
+/mnt/vendor/nvdata(/.*)?    u:object_r:nvdata_file:s0
+/mnt/vendor/protect_f(/.*)?    u:object_r:protect_f_data_file:s0
+/mnt/vendor/protect_s(/.*)?    u:object_r:protect_s_data_file:s0
