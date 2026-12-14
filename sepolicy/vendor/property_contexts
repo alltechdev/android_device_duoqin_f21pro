@@ -58,6 +58,8 @@ persist.vendor.radio.terminal-based.clir_n    u:object_r:vendor_f21_gsm_prop:s0 
 persist.vendor.radio.terminal-based.cw    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.sim.retry.pin1    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.sim.retry.pin2    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.mtk.provision.int.01    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.mtk.provision.mccmnc.0    u:object_r:vendor_f21_gsm_prop:s0 exact string
 persist.vendor.mtk_hvolte_indicator    u:object_r:vendor_f21_gsm_prop:s0 exact string
 persist.vendor.radio.nitz_oper_code    u:object_r:vendor_f21_gsm_prop:s0 exact string
 persist.vendor.radio.nitz_oper_lname    u:object_r:vendor_f21_gsm_prop:s0 exact string
