@@ -5,8 +5,9 @@ LineageOS 24 (Android 17) boots to the launcher with
 The modem starts automatically. The SIM loads, IMS registers and LTE
 data passes traffic. Outgoing calls connect. Two-way audio, incoming
 calls and message delivery still need verification.
-The phone can scan and join an open 2.4 GHz Wi-Fi network.
-Wi-Fi data, WPA2, Bluetooth and suspend remain under test.
+The phone joined an open 2.4 GHz Wi-Fi network
+and exchanged local pings with the access point. Some replies were lost.
+WPA2, Bluetooth and suspend remain under test.
 
 ## Build inputs
 
