@@ -2,8 +2,11 @@
 
 LineageOS 24 (Android 17) for the MediaTek MT6761. A revision 1 phone
 reached the launcher with [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
-Cellular, Wi-Fi and Bluetooth remain offline. Audio and suspend need
-further testing. Revision 2 is untested.
+
+With manual modem startup and LTE enabled, Android loaded the SIM and
+registered on LTE. Voice service and mobile data remain unavailable.
+Wi-Fi receives beacons. Association, Bluetooth, audio, suspend and
+revision 2 hardware still need testing.
 
 ## Build inputs
 
