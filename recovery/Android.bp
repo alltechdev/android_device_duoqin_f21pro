@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_library_static {
+    name: "librecovery_ui_f21pro",
+    recovery: true,
+    defaults: ["recovery_defaults"],
+    srcs: ["device.cpp"],
+    shared_libs: ["librecovery_ui"],
+}

@@ -1,0 +1,4 @@
+/dev/spidev3.0 0600 system system
+
+# Match the F21 USA sync-fence device used by libsrv_um.
+/dev/pvr_sync 0666 root root
