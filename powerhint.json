@@ -1,0 +1,19 @@
+{
+    "Nodes": [
+        {
+            "Name": "TopAppMin",
+            "Path": "/dev/cpuctl/top-app/cpu.uclamp.min",
+            "Values": ["20.00", "0.00"],
+            "DefaultIndex": 1,
+            "ResetOnInit": false
+        }
+    ],
+    "Actions": [
+        {
+            "PowerHint": "INTERACTION",
+            "Node": "TopAppMin",
+            "Duration": 100,
+            "Value": "20.00"
+        }
+    ]
+}

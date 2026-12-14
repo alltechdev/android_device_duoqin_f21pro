@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
+
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+
+PRODUCT_SHIPPING_API_LEVEL := 30
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+AB_OTA_PARTITIONS := boot product system vendor vbmeta vbmeta_system vbmeta_vendor
+
+# The stock v2 boot image carries the ramdisk. The scatter leaves vendor_boot empty.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
+
+DEVICE_PACKAGE_OVERLAYS += device/duoqin/f21pro/overlay
+
+PRODUCT_VENDOR_PROPERTIES += ro.sf.lcd_density=208
+
+# Recovery and normal boot share the v2 ramdisk.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
+
+PRODUCT_COPY_FILES += \
+    device/duoqin/f21pro/rootdir/init.mt6761.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.mt6761.rc \
+    device/duoqin/f21pro/keylayout/mtk-kpd.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/mtk-kpd.kl \
+    device/duoqin/f21pro/rootdir/fstab.mt6761:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.mt6761 \
+    device/duoqin/f21pro/rootdir/fstab.mt6761:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6761
+
+# The built-in touch driver requests both files before the first-stage root switch.
+PRODUCT_PACKAGES += stock-gsl3680.records-le.bin stock-gsl3680.config-le.bin
+
+# Discover the KMS display independently of PowerVR probe order.
+PRODUCT_PACKAGES += android.hardware.composer.hwc3-service.drm libf21_ion
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.egl=mtk \
+    ro.hardware.gralloc=rogue \
+    ro.hardware.vulkan=mt6761
+PRODUCT_COPY_FILES += device/duoqin/f21pro/graphics/f21-allocator.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/f21-allocator.rc
+
+PRODUCT_PACKAGES += android.hardware.ir-service.f21pro
+PRODUCT_PACKAGES += android.hardware.vibrator-service.f21pro
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.consumerir.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.consumerir.xml \
+    device/duoqin/f21pro/rootdir/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
+
+# The MT6371 exposes a native backlight class device with an 11-bit dimmer.
+$(call soong_config_set_bool,lineagelight,scan_for_backlight_devices,true)
+PRODUCT_PACKAGES += android.hardware.light-service.lineage
+PRODUCT_COPY_FILES += device/duoqin/f21pro/rootdir/init.f21.lights.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.f21.lights.rc
+
+$(call inherit-product, vendor/duoqin/f21pro/f21pro-vendor.mk)
+
+# The F21 USA image uses software Keymaster 4.0 and Gatekeeper 1.0.
+PRODUCT_PACKAGES += \
+    android.hardware.keymaster@4.0-service \
+    android.hardware.gatekeeper@1.0-service.software
+
+# AOSP BatteryMonitor reads the MT6357 gauge and MT6370 USB supplies.
+PRODUCT_PACKAGES += android.hardware.health-service.example
+
+$(call inherit-product, device/duoqin/f21pro/audio/audio.mk)
+
+PRODUCT_SOONG_NAMESPACES += hardware/lineage/interfaces/power-libperfmgr
+PRODUCT_PACKAGES += android.hardware.power-service.lineage-libperfmgr
+PRODUCT_COPY_FILES += device/duoqin/f21pro/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+
+# Qin F21 Pro USA 6.1.3 vendor/build.prop.
+PRODUCT_VENDOR_PROPERTIES += \
+    dalvik.vm.heapgrowthlimit=256m \
+    dalvik.vm.heapsize=512m
