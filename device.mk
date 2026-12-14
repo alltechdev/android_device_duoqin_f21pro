@@ -75,6 +75,8 @@ PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.telephony.gsm.
 # F21 USA 6.1.3 modem selection and single-SIM configuration.
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_md1_support=9
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_protocol1_rat_config=Lf/Lt/W/G
+# Stock network mode 9 enables LTE, WCDMA and GSM for the sole slot.
+PRODUCT_VENDOR_PROPERTIES += ro.telephony.default_network=9
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.radio.max.multisim=ss
 PRODUCT_VENDOR_PROPERTIES += persist.radio.multisim.config=ss
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.msimmode=ss
