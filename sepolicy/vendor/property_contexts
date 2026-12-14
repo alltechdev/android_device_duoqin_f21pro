@@ -40,3 +40,6 @@ persist.vendor.radio.c_capability_slot    u:object_r:vendor_f21_ril_prop:s0 exac
 persist.vendor.radio.mtk_data_type    u:object_r:vendor_f21_ril_prop:s0 exact string
 persist.vendor.ss.modem_version    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.gsm.sim.ril.phbready    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.volte_md_status    u:object_r:vendor_f21_volte_status_prop:s0 exact string
+vendor.ril.volte.    u:object_r:vendor_f21_volte_prop:s0 prefix string
+init.svc.vendor.volte_imcb    u:object_r:vendor_f21_imcb_service_prop:s0 exact string

@@ -56,3 +56,14 @@
 /data/vendor/radio(/.*)?    u:object_r:vendor_f21_radio_data:s0
 /dev/socket/(sap_uim_socket1|rild-oem|volte_imsvt1|rild-atci)    u:object_r:rild_socket:s0
 /dev/ccci_ss_xcap    u:object_r:vendor_f21_xcap_device:s0
+/(vendor|system/vendor)/bin/volte_md_status    u:object_r:vendor_f21_volte_md_status_exec:s0
+/(vendor|system/vendor)/bin/volte_imsm_93    u:object_r:vendor_f21_volte_imsm_93_exec:s0
+/(vendor|system/vendor)/bin/volte_stack    u:object_r:vendor_f21_volte_stack_exec:s0
+/(vendor|system/vendor)/bin/volte_ua    u:object_r:vendor_f21_volte_ua_exec:s0
+/(vendor|system/vendor)/bin/volte_imcb    u:object_r:vendor_f21_volte_imcb_exec:s0
+/dev/socket/volte_stack    u:object_r:vendor_f21_volte_stack_socket:s0
+/dev/socket/volte_ua    u:object_r:vendor_f21_volte_ua_socket:s0
+/dev/socket/volte_imsa[12]    u:object_r:vendor_f21_volte_imsa_socket:s0
+/dev/socket/volte_ut    u:object_r:vendor_f21_volte_ut_socket:s0
+/dev/ccci_imsm    u:object_r:vendor_f21_ccci_imsm_device:s0
+/dev/ccci_imsa    u:object_r:vendor_f21_ccci_imsa_device:s0

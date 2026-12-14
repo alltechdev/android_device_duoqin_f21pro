@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# F21 USA 6.1.3 vendor_sepolicy.cil, scoped to the active IMS endpoints.
+
+type vendor_f21_volte_md_status, domain;
+type vendor_f21_volte_md_status_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_f21_volte_md_status)
+
+type vendor_f21_volte_imsm_93, domain;
+type vendor_f21_volte_imsm_93_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_f21_volte_imsm_93)
+
+type vendor_f21_volte_stack, domain;
+type vendor_f21_volte_stack_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_f21_volte_stack)
+net_domain(vendor_f21_volte_stack)
+
+type vendor_f21_volte_ua, domain;
+type vendor_f21_volte_ua_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_f21_volte_ua)
+net_domain(vendor_f21_volte_ua)
+
+type vendor_f21_volte_imcb, domain;
+type vendor_f21_volte_imcb_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_f21_volte_imcb)
+net_domain(vendor_f21_volte_imcb)
+type vendor_f21_volte_stack_socket, file_type;
+allow init vendor_f21_volte_stack_socket:sock_file create_file_perms;
+type vendor_f21_volte_ua_socket, file_type;
+allow init vendor_f21_volte_ua_socket:sock_file create_file_perms;
+type vendor_f21_volte_imsa_socket, file_type;
+allow init vendor_f21_volte_imsa_socket:sock_file create_file_perms;
+type vendor_f21_volte_ut_socket, file_type;
+allow init vendor_f21_volte_ut_socket:sock_file create_file_perms;
+type vendor_f21_ccci_imsm_device, dev_type;
+type vendor_f21_ccci_imsa_device, dev_type;
+
+vendor_internal_prop(vendor_f21_volte_status_prop)
+vendor_internal_prop(vendor_f21_volte_prop)
+set_prop(vendor_f21_volte_md_status, vendor_f21_volte_status_prop)
+allow vendor_f21_volte_md_status vendor_f21_ccci_status_device:chr_file rw_file_perms;
+set_prop(vendor_f21_volte_imsm_93, vendor_f21_volte_prop)
+set_prop(vendor_f21_volte_imsm_93, vendor_f21_mux_prop)
+set_prop(vendor_f21_volte_imcb, vendor_f21_volte_prop)
+get_prop(rild, vendor_f21_volte_prop)
+allow vendor_f21_volte_imsm_93 vendor_f21_ccci_imsm_device:chr_file rw_file_perms;
+allow vendor_f21_volte_imcb vendor_f21_ccci_imsa_device:chr_file rw_file_perms;
+allow vendor_f21_volte_imsm_93 vendor_f21_mux_links:dir rw_dir_perms;
+allow vendor_f21_volte_imsm_93 vendor_f21_mux_links:lnk_file create_file_perms;
+allow vendor_f21_volte_imsm_93 devpts:chr_file { rw_file_perms setattr };
+allow vendor_f21_volte_imcb vendor_f21_mux_links:dir search;
+allow vendor_f21_volte_imcb vendor_f21_mux_links:lnk_file read;
+allow vendor_f21_volte_imsm_93 self:capability net_admin;
+allow vendor_f21_volte_imcb self:capability2 wake_alarm;
+allow vendor_f21_volte_stack self:capability net_admin;
+unix_socket_connect(vendor_f21_volte_imsm_93, vendor_f21_volte_imsa, vendor_f21_volte_imcb)
+unix_socket_connect(vendor_f21_volte_imcb, vendor_f21_volte_ua, vendor_f21_volte_ua)
+unix_socket_connect(vendor_f21_volte_ua, vendor_f21_volte_stack, vendor_f21_volte_stack)
+
+# The stock services connect to their own init sockets during startup.
+allow vendor_f21_volte_stack vendor_f21_volte_stack_socket:sock_file write;
+allow vendor_f21_volte_ua vendor_f21_volte_ua_socket:sock_file write;
+allow vendor_f21_volte_imcb vendor_f21_volte_ut_socket:sock_file write;
+vendor_internal_prop(vendor_f21_imcb_service_prop)
+get_prop(vendor_f21_volte_imsm_93, vendor_f21_imcb_service_prop)
