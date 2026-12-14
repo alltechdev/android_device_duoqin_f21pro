@@ -153,9 +153,40 @@ cc_prebuilt_library_shared {
 """)
 
 
+def generate_ut_interface():
+    # The UT plugin calls back into its loader for five UtConfig methods.
+    # Expose the loader's exports only to Soong's ELF checker. Both runtime
+    # libraries retain the stock DT_NEEDED order and contents.
+    vendor = Path(module.vendor_path)
+    tool = Path(__file__).resolve().parents[3] / 'prebuilts/clang/host/linux-x86/clang-r584948/bin/llvm-ifs'
+    source = vendor / 'proprietary/vendor/lib64/libutinterface_md.so'
+    target = vendor / 'ut-interface'
+    target.mkdir(exist_ok=True)
+    subprocess.run([tool, '--input-format=ELF', '--strip-needed', '--strip-undefined',
+                    f'--output-elf={target / source.name}', source], check=True)
+    (target / 'Android.bp').write_text("""// Generated from F21 UT loader exports.
+cc_prebuilt_library_shared {
+    name: "libutinterface_md.link",
+    stem: "libutinterface_md",
+    vendor: true,
+    installable: false,
+    compile_multilib: "64",
+    strip: { none: true },
+    srcs: ["libutinterface_md.so"],
+}
+""")
+    bp = vendor / 'Android.bp'
+    text = bp.read_text()
+    start = text.index('name: "libutinterface_custom_md",')
+    end = text.index('\n}', start)
+    pos = text.index('shared_libs: [', start, end) + len('shared_libs: [')
+    bp.write_text(text[:pos] + '\n                "libutinterface_md.link",' + text[pos:])
+
+
 if __name__ == '__main__':
     module.add_postprocess_fn(lambda ctx: verify_clark())
     ExtractUtils.device(module).run()
     # Makefile regeneration and incomplete copies skip postprocessing.
     verify_clark()
     generate_pvr_interface()
+    generate_ut_interface()
