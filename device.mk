@@ -26,6 +26,11 @@ PRODUCT_COPY_FILES += \
 # The built-in touch driver requests both files before the first-stage root switch.
 PRODUCT_PACKAGES += stock-gsl3680.records-le.bin stock-gsl3680.config-le.bin
 
+# cfg80211 loads the signed database before vendor is mounted.
+PRODUCT_COPY_FILES += \
+    external/wireless-regdb/regulatory.db:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/regulatory.db \
+    external/wireless-regdb/regulatory.db.p7s:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/regulatory.db.p7s
+
 # Discover the KMS display independently of PowerVR probe order.
 PRODUCT_PACKAGES += android.hardware.composer.hwc3-service.drm libf21_ion
 PRODUCT_VENDOR_PROPERTIES += \
