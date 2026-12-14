@@ -44,3 +44,8 @@
 /mnt/vendor/protect_s(/.*)?    u:object_r:protect_s_data_file:s0
 /(vendor|system/vendor)/bin/ccci_rpcd    u:object_r:vendor_f21_ccci_rpcd_exec:s0
 /dev/ccci_rpc    u:object_r:vendor_f21_ccci_rpc_device:s0
+/(vendor|system/vendor)/bin/ccci_mdinit    u:object_r:vendor_f21_ccci_mdinit_exec:s0
+/dev/ccci_monitor    u:object_r:vendor_f21_ccci_monitor_device:s0
+/dev/ccci_ioctl0    u:object_r:vendor_f21_ccci_ioctl_device:s0
+/dev/ccci_ipc_5    u:object_r:vendor_f21_ccci_time_device:s0
+/dev/ttyC0    u:object_r:vendor_f21_ccci_mux_device:s0
