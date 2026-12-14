@@ -70,3 +70,10 @@ service vendor.ccci_fsd /vendor/bin/ccci_fsd 0
     ioprio rt 4
     disabled
     oneshot
+
+# F21 USA 6.1.3 init.cccirpcd.rc. MD1 routes property requests to userspace.
+service vendor.ccci_rpcd /vendor/bin/ccci_rpcd 0
+    class core
+    user radio
+    group radio system
+    oneshot

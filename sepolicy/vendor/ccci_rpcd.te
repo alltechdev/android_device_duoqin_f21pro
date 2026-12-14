@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+type vendor_f21_ccci_rpcd, domain;
+type vendor_f21_ccci_rpcd_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_ccci_rpc_device, dev_type;
+
+init_daemon_domain(vendor_f21_ccci_rpcd)
+allow vendor_f21_ccci_rpcd vendor_f21_ccci_rpc_device:chr_file rw_file_perms;
+r_dir_file(vendor_f21_ccci_rpcd, vendor_f21_sysfs_ccci)
+wakelock_use(vendor_f21_ccci_rpcd)

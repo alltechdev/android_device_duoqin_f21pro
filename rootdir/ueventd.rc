@@ -7,3 +7,4 @@
 /dev/ccci_fs 0660 radio radio
 /dev/ccci_md1_sta 0660 radio radio
 /dev/ccci_mdx_sta 0660 radio radio
+/dev/ccci_rpc 0660 radio radio
