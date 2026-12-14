@@ -1,1 +1,4 @@
 vendor.service.nvram_init    u:object_r:vendor_f21_nvram_init_prop:s0 exact string
+ctl.start$vendor.gsm0710muxd    u:object_r:vendor_f21_mux_ctl_prop:s0 exact string
+ctl.stop$vendor.gsm0710muxd    u:object_r:vendor_f21_mux_ctl_prop:s0 exact string
+vendor.ril.mux.    u:object_r:vendor_f21_mux_prop:s0 prefix string

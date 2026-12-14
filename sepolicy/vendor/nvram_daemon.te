@@ -11,3 +11,5 @@ allow vendor_f21_nvram_daemon nvdata_file:lnk_file read;
 allow vendor_f21_nvram_daemon nvdata_file:dir create_dir_perms;
 allow vendor_f21_nvram_daemon nvdata_file:file create_file_perms;
 allow vendor_f21_nvram_daemon self:global_capability_class_set { chown fowner fsetid };
+r_dir_file(vendor_f21_nvram_daemon, sysfs_dt_firmware_android)
+allow vendor_f21_nvram_daemon block_device:dir search;

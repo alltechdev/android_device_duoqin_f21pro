@@ -98,3 +98,14 @@ service vendor.nvram_daemon /vendor/bin/nvram_daemon
     group system radio wifi audio bluetooth media
     disabled
     oneshot
+
+# F21 USA 6.1.3 init.mt6761.rc and gsm0710muxd.rc. MD init owns startup.
+on post-fs-data
+    mkdir /dev/radio 0770 radio radio
+
+service vendor.gsm0710muxd /vendor/bin/gsm0710muxd -s /dev/ttyC0 -f 512 -n 8 -m basic
+    class main
+    user radio
+    group radio cache inet misc
+    disabled
+    oneshot

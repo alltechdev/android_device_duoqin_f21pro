@@ -20,4 +20,4 @@ get_prop(vendor_f21_ccci_mdinit, vendor_f21_nvram_init_prop)
 allow vendor_f21_ccci_mdinit mnt_vendor_file:dir search;
 r_dir_file(vendor_f21_ccci_mdinit, nvdata_file)
 allow vendor_f21_ccci_mdinit proc_cmdline:file r_file_perms;
-allow vendor_f21_ccci_mdinit sysfs_dt_firmware_android:dir search;
+r_dir_file(vendor_f21_ccci_mdinit, sysfs_dt_firmware_android)

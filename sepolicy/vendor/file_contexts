@@ -50,3 +50,5 @@
 /dev/ccci_ipc_5    u:object_r:vendor_f21_ccci_time_device:s0
 /dev/ttyC0    u:object_r:vendor_f21_ccci_mux_device:s0
 /(vendor|system/vendor)/bin/nvram_daemon    u:object_r:vendor_f21_nvram_daemon_exec:s0
+/(vendor|system/vendor)/bin/gsm0710muxd    u:object_r:vendor_f21_gsm0710muxd_exec:s0
+/dev/radio(/.*)?    u:object_r:vendor_f21_mux_links:s0
