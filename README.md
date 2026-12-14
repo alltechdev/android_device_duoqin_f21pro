@@ -1,0 +1,40 @@
+# Qin F21 Pro
+
+LineageOS 24 (Android 17) for the MediaTek MT6761. A revision 1 phone
+reached the launcher with [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
+Cellular, Wi-Fi and Bluetooth remain offline. Audio and suspend need
+further testing. Revision 2 is untested.
+
+## Build inputs
+
+- Place this tree at `device/duoqin/f21pro` in a
+  [LineageOS 24 workspace](https://github.com/LineageOS/android/tree/lineage-24.0).
+- Place the F21 kernel at `kernel/platform/kernel-6.18/common`.
+  [BoardConfig.mk](BoardConfig.mk) selects the Kleaf target `kernel_f21_aarch64`.
+- Install [LLVM with SPARC support](touch/README.md) for the GSL3680 firmware.
+- Extract the [vendor files](proprietary-files.txt) and [audio files](audio/proprietary-files.txt)
+  from a local F21 USA 6.1.3 dump. Keep the extracted files local.
+
+From the workspace root, apply the [DRM composer patch](graphics/drm_hwcomposer.patch)
+once for the PowerVR buffer layout and display retries.
+
+```sh
+git -C external/drm_hwcomposer apply "$PWD/device/duoqin/f21pro/graphics/drm_hwcomposer.patch"
+(cd device/duoqin/f21pro && ./extract-files.py /path/to/dump)
+source build/envsetup.sh
+lunch lineage_f21pro-cp2a-userdebug
+```
+
+## Board details
+
+The [key layout](keylayout/mtk-kpd.kl) maps 19 keys. The [IR service](ir)
+uses the [AOSP AIDL interface](https://github.com/LineageOS/android_hardware_interfaces/tree/a0221f11248a924532444fc7de85d41998b9fe1e/ir/aidl/default/)
+and converts pulse timings into [SPI transfers](ir/Waveform.h).
+See [graphics](graphics/) for DMA-BUF allocation and PowerVR compatibility.
+
+The kernel loads at `0x40000000`. Stock Android 11 used `0x40080000`.
+The shared [fstab](rootdir/fstab.mt6761) uses `md_udc` for metadata and
+`para` for misc. The partition named `metadata` stays untouched.
+
+Development images use AOSP test keys. The OTA package excludes firmware
+and the existing DTBO. Boot control and updates still need device tests.
