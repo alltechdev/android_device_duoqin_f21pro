@@ -18,3 +18,11 @@ ctl.start$vendor.ccci_fsd    u:object_r:vendor_f21_fsd_ctl_prop:s0 exact string
 vendor.mtk.md1.status    u:object_r:vendor_f21_md_status_prop:s0 exact string
 vendor.ril.muxreport.run    u:object_r:vendor_f21_mux_prop:s0 exact string
 persist.vendor.radio.msimmode    u:object_r:vendor_f21_msim_prop:s0 exact string
+persist.vendor.radio.simswitch    u:object_r:vendor_f21_ril_prop:s0 exact string
+persist.vendor.radio.wfc_state    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.gsm.sim.slot.lock.card.valid    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.gsm.sim.slot.lock.policy    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.gsm.sim.slot.lock.service.capability    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.gsm.sim.slot.lock.state    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.ims.eims.pdn.info    u:object_r:vendor_f21_ril_prop:s0 exact string
+vendor.sms.md.ready    u:object_r:vendor_f21_ril_prop:s0 exact string

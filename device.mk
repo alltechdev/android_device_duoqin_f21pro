@@ -76,6 +76,11 @@ PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.telephony.gsm.
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_md1_support=9
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_protocol1_rat_config=Lf/Lt/W/G
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.radio.max.multisim=ss
+PRODUCT_VENDOR_PROPERTIES += persist.radio.multisim.config=ss
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.msimmode=ss
+PRODUCT_VENDOR_PROPERTIES += telephony.active_modems.max_count=1
+# Android 17 uses the slot-count property in place of ro.telephony.sim.count.
+PRODUCT_VENDOR_PROPERTIES += ro.telephony.sim_slots.count=1
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_ril_mode=c6m_1rild
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_sim_card_onoff=3
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.sim_refresh_reset_by_modem=1

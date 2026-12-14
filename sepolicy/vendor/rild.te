@@ -18,6 +18,7 @@ get_prop(vendor_f21_ccci_mdinit, vendor_f21_ril_prop)
 vndbinder_use(rild)
 set_prop(rild, vendor_f21_mux_prop)
 vendor_internal_prop(vendor_f21_msim_prop)
+set_prop(vendor_init, vendor_f21_msim_prop)
 set_prop(rild, vendor_f21_msim_prop)
 allow rild vendor_f21_radio_data:dir create_dir_perms;
 allow rild vendor_f21_radio_data:file create_file_perms;
