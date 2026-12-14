@@ -2,10 +2,10 @@
 
 LineageOS 24 (Android 17) boots to the launcher with
 [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
-With manual modem startup, the SIM loads and mobile data passes traffic
-over LTE. Service drops about five minutes after boot. Voice and IMS
-registration remain unavailable. Wi-Fi receives beacons.
-Association, Bluetooth, audio and suspend still need testing.
+With manual modem startup, the SIM loads, IMS registers and LTE data
+passes traffic. Call audio and messaging still need verification.
+Wi-Fi receives beacons. Association, Bluetooth, audio and suspend
+remain under test.
 
 ## Build inputs
 
