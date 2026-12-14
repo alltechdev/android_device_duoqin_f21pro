@@ -39,6 +39,7 @@ set_prop(vendor_f21_ccci_mdinit, vendor_f21_md_status_prop)
 set_prop(vendor_f21_ccci_mdinit, vendor_f21_fsd_ctl_prop)
 get_prop(vendor_f21_gsm0710muxd, vendor_f21_md_status_prop)
 get_prop(rild, vendor_f21_md_status_prop)
+get_prop(vendor_f21_ccci_fsd, vendor_f21_md_status_prop)
 get_prop(vendor_f21_gsm0710muxd, radio_control_prop)
 type vendor_f21_xcap_device, dev_type;
 allow rild vendor_f21_xcap_device:chr_file rw_file_perms;

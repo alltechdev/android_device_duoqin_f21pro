@@ -19,5 +19,8 @@ wakelock_use(vendor_f21_ccci_mdinit)
 get_prop(vendor_f21_ccci_mdinit, vendor_f21_nvram_init_prop)
 allow vendor_f21_ccci_mdinit mnt_vendor_file:dir search;
 r_dir_file(vendor_f21_ccci_mdinit, nvdata_file)
+# The stock NVRAM library opens the existing MD_SBP record read-write.
+allow vendor_f21_ccci_mdinit nvdata_file:file write;
+allow vendor_f21_ccci_mdinit block_device:dir search;
 allow vendor_f21_ccci_mdinit proc_cmdline:file r_file_perms;
 r_dir_file(vendor_f21_ccci_mdinit, sysfs_dt_firmware_android)

@@ -7,6 +7,8 @@ ctl.stop$vendor.ril-daemon-mtk    u:object_r:vendor_f21_ril_ctl_prop:s0 exact st
 vendor.ril.mtk    u:object_r:vendor_f21_ril_start_prop:s0 exact string
 vendor.ril.    u:object_r:vendor_f21_ril_prop:s0 prefix string
 ro.vendor.mtk_md1_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.mtk_md_sbp_custom_value    u:object_r:vendor_f21_md_config_prop:s0 exact string
+persist.vendor.radio.mtk_dsbp_support    u:object_r:vendor_f21_md_config_prop:s0 exact string
 ro.vendor.mtk_protocol1_rat_config    u:object_r:vendor_f21_md_config_prop:s0 exact string
 ro.vendor.radio.max.multisim    u:object_r:vendor_f21_md_config_prop:s0 exact string
 ro.vendor.mtk_ril_mode    u:object_r:vendor_f21_md_config_prop:s0 exact string
