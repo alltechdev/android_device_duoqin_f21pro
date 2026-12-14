@@ -1,0 +1,1 @@
+vendor.service.nvram_init    u:object_r:vendor_f21_nvram_init_prop:s0 exact string
