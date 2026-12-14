@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+vintf_fragment {
+    name: "f21-bluetooth-hci.xml",
+    src: "f21-bluetooth-hci.xml",
+    vendor: true,
+}
