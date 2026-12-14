@@ -1,0 +1,11 @@
+# The MT6371 MFD assigns the backlight a dynamic .N.auto suffix.
+genfscon sysfs /class/backlight u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-backlight. u:object_r:sysfs_leds:s0
+
+# Physical supply paths observed on the F21 Pro. MFD suffixes vary with probe order.
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:pmic/mt6357-gauge/power_supply u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:pmic/mt6357-charger-type/power_supply u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-charger. u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-tcpc. u:object_r:sysfs_batteryinfo:s0
+
+genfscon proc /ged u:object_r:vendor_f21_proc_ged:s0

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Mount the stock calibration filesystems during the early mount_all pass.
+type vendor_f21_radio_block_device, dev_type;
+allow fsck vendor_f21_radio_block_device:blk_file rw_file_perms;
+allow init mnt_vendor_file:dir mounton;

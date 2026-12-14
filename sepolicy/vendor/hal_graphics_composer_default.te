@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# drm_hwcomposer uses a read-only uevent listener for DRM hotplug.
+allow hal_graphics_composer_default self:netlink_kobject_uevent_socket { create bind read };

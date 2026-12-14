@@ -1,0 +1,6 @@
+# Event numbering depends on probe order. Discover the motor without reading
+# any input events. Only query name/FF capabilities and upload/erase effects.
+allow hal_vibrator_default input_device:dir { open read search getattr };
+allow hal_vibrator_default input_device:chr_file { open write ioctl };
+# EVIOCGNAME, EVIOCGBIT(EV_FF), EVIOCSFF, EVIOCRMFF
+allowxperm hal_vibrator_default input_device:chr_file ioctl { 0x4506 0x4535 0x4580 0x4581 };

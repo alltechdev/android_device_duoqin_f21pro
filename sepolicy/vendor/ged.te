@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# libged opens the MT6761 GPU bridge read-only and submits ioctls.
+type vendor_f21_proc_ged, fs_type, proc_type;
+allow { hal_graphics_allocator_default hal_graphics_composer_default surfaceflinger } vendor_f21_proc_ged:file { getattr open read ioctl };
+# GED GE allocation, metadata and information. Only SurfaceFlinger also
+# requests the log buffer and display event notification.
+allowxperm hal_graphics_allocator_default vendor_f21_proc_ged:file ioctl { 0x6764-0x6766 0x6769 };
+allowxperm hal_graphics_composer_default vendor_f21_proc_ged:file ioctl { 0x6765 0x6766 0x6769 };
+allowxperm surfaceflinger vendor_f21_proc_ged:file ioctl { 0x6700 0x6709 0x6765 0x6766 0x6769 };

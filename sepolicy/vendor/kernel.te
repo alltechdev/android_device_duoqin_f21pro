@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Direct request_firmware() from the Clark driver on ACK 6.18.
+type vendor_f21_gpu_firmware_file, vendor_file_type, file_type;
+allow kernel vendor_file:dir search;
+allow kernel vendor_f21_gpu_firmware_file:file r_file_perms;
+allow kernel vendor_f21_gpu_firmware_file:system firmware_load;

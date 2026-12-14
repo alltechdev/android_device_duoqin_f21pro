@@ -1,0 +1,4 @@
+type vendor_f21_ir_device, dev_type;
+allow hal_ir_default vendor_f21_ir_device:chr_file { open read write ioctl };
+# SPI_IOC_MESSAGE and SPI_IOC_WR_MAX_SPEED_HZ
+allowxperm hal_ir_default vendor_f21_ir_device:chr_file ioctl { 0x6b00 0x6b04 };
