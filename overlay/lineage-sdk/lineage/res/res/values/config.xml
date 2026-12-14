@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Back (2) and Menu (4). The F21 Pro has no volume rocker. -->
+    <integer name="config_deviceHardwareKeys">6</integer>
+</resources>

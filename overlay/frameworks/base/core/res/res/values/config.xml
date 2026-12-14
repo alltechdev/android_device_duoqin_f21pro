@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The matrix supplies all four directions and center. GPIO key code 139 maps to Menu. -->
+    <bool name="config_hasPermanentDpad">true</bool>
+    <integer name="config_overrideHasPermanentMenuKey">1</integer>
+    <bool name="config_allowAllRotations">true</bool>
+
+    <!-- F21 Pro USA Android 11, MediaTek FrameworkResOverlay. -->
+    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
+    <item name="config_screenBrightnessSettingMinimumFloat" type="dimen" format="float">0.0</item>
+    <item name="config_screenBrightnessSettingDefaultFloat" type="dimen" format="float">0.4</item>
+    <item name="config_screenBrightnessSettingMaximumFloat" type="dimen" format="float">1.0</item>
+
+    <bool name="config_automatic_brightness_available">true</bool>
+    <integer-array name="config_autoBrightnessLevels">
+        <item>128</item>
+        <item>256</item>
+        <item>384</item>
+        <item>512</item>
+        <item>640</item>
+        <item>768</item>
+        <item>896</item>
+        <item>1024</item>
+        <item>2048</item>
+        <item>4096</item>
+        <item>6144</item>
+        <item>8192</item>
+        <item>10240</item>
+        <item>12288</item>
+        <item>14336</item>
+        <item>16384</item>
+        <item>18432</item>
+    </integer-array>
+
+    <!-- The first value covers zero lux. -->
+    <integer-array name="config_autoBrightnessLcdBacklightValues">
+        <item>8</item>
+        <item>64</item>
+        <item>98</item>
+        <item>104</item>
+        <item>110</item>
+        <item>116</item>
+        <item>122</item>
+        <item>128</item>
+        <item>134</item>
+        <item>182</item>
+        <item>255</item>
+        <item>255</item>
+        <item>255</item>
+        <item>255</item>
+        <item>255</item>
+        <item>255</item>
+        <item>255</item>
+        <item>255</item>
+    </integer-array>
+</resources>
