@@ -50,6 +50,14 @@ vendor.gsm.ril.uicc.mccmnc    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.ril.uicctype    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.serial    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.sim.ril.testsim    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.radio.ls1icid    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.radio.raf1    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.radio.ss.hashed_last_iccid1    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.radio.terminal-based.clir_m    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.radio.terminal-based.clir_n    u:object_r:vendor_f21_gsm_prop:s0 exact string
+persist.vendor.radio.terminal-based.cw    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.sim.retry.pin1    u:object_r:vendor_f21_gsm_prop:s0 exact string
+vendor.gsm.sim.retry.pin2    u:object_r:vendor_f21_gsm_prop:s0 exact string
 vendor.gsm.sim.ril.phbready    u:object_r:vendor_f21_ril_prop:s0 exact string
 vendor.volte_md_status    u:object_r:vendor_f21_volte_status_prop:s0 exact string
 vendor.ril.volte.    u:object_r:vendor_f21_volte_prop:s0 prefix string
