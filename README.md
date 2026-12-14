@@ -27,7 +27,7 @@ lunch lineage_f21pro-cp2a-userdebug
 
 ## Board details
 
-The [key layout](keylayout/mtk-kpd.kl) maps 19 keys. The [IR service](ir)
+The [key layout](keylayout/mtk-kpd.kl) covers 92 stock scan codes. The [IR service](ir)
 uses the [AOSP AIDL interface](https://github.com/LineageOS/android_hardware_interfaces/tree/a0221f11248a924532444fc7de85d41998b9fe1e/ir/aidl/default/)
 and converts pulse timings into [SPI transfers](ir/Waveform.h).
 See [graphics](graphics/) for DMA-BUF allocation and PowerVR compatibility.
