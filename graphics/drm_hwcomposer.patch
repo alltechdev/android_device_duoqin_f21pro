@@ -1,0 +1,81 @@
+--- a/bufferinfo/BufferInfoMapperMetadata.cpp
++++ b/bufferinfo/BufferInfoMapperMetadata.cpp
+@@ -22,6 +22,7 @@
+ #include <xf86drmMode.h>
+
+ #include <cinttypes>
++#include <sys/stat.h>
+
+ #include "bufferinfo/BufferInfo.h"
+ #include "bufferinfo/BufferInfoGetter.h"
+@@ -62,7 +63,9 @@
+  */
+ int __attribute__((weak))
+ BufferInfoMapperMetadata::GetFds(buffer_handle_t handle, BufferInfo *bo) {
+-  int fd_index = 0;
++  // F21 PowerVR puts the GED descriptor before the pixel planes.
++  const bool f21 = handle->numFds == 3 && handle->numInts == 46;
++  int fd_index = f21 ? 1 : 0;
+
+   if (handle->numFds <= 0) {
+     ALOGE("Handle has no fds");
+@@ -176,6 +179,40 @@
+     return {};
+   }
+
++  // The F21 PowerVR mapper returns a zero FourCC and a pixel stride.
++  if (handle->numFds == 3 && handle->numInts == 46 && bi.format == 0 &&
++      layouts.size() == 1 && bi.offsets[0] == 0 &&
++      bi.width == 480 && bi.height == 640 && bi.pitches[0] == bi.width) {
++    ui::PixelFormat requested{};
++    struct stat info {};
++    const auto status = mapper.getPixelFormatRequested(handle, &requested);
++    if (status || fstat(bi.prime_fds[0], &info) != 0 ||
++        info.st_size != static_cast<off_t>(bi.width * bi.height * 4)) {
++      ALOGE("F21: bad mapper request or buffer size, status %d", status);
++      return {};
++    }
++    switch (requested) {
++      case ui::PixelFormat::RGBA_8888:
++        bi.format = DRM_FORMAT_ABGR8888;
++        break;
++      case ui::PixelFormat::RGBX_8888:
++        bi.format = DRM_FORMAT_XBGR8888;
++        break;
++      case ui::PixelFormat::BGRA_8888:
++        bi.format = DRM_FORMAT_ARGB8888;
++        break;
++      default:
++        ALOGE("F21: unexpected requested format %d", static_cast<int>(requested));
++        return {};
++    }
++    if (bi.modifiers[0] != DRM_FORMAT_MOD_LINEAR &&
++        bi.modifiers[0] != DRM_FORMAT_MOD_INVALID) {
++      ALOGE("F21: unsupported modifier %" PRIu64, bi.modifiers[0]);
++      return {};
++    }
++    bi.pitches[0] *= 4;
++    bi.sizes[0] = bi.pitches[0] * bi.height;
++  }
+   return bi;
+ }
+
+--- a/drm/DrmAtomicStateManager.cpp
++++ b/drm/DrmAtomicStateManager.cpp
+@@ -151,6 +151,16 @@
+                               flags, drm);
+   }
+
++  // A signaled present fence can precede completion of the previous flip.
++  // On EBUSY let DRM serialize this update instead of dropping the frame.
++  if (nonblock && err == -EBUSY) {
++    ATRACE_NAME("RetryBusyCommit");
++    flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
++    nonblock = false;
++    err = drmModeAtomicCommit(*drm->GetFd(), atomic_request->property_set.get(),
++                              flags, drm);
++  }
++
+   if (err != 0 && args.seamless) {
+     ALOGE(
+         "Seamless commit failed, retrying a full modeset (visual artifacts may "

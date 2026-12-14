@@ -1,0 +1,13 @@
+{
+    global:
+        __aeabi_d2ulz;
+        __aeabi_f2lz;
+        __aeabi_idiv;
+        __aeabi_idivmod;
+        __aeabi_l2f;
+        __aeabi_ldivmod;
+        __aeabi_uidiv;
+        __aeabi_uidivmod;
+        __aeabi_uldivmod;
+    local: *;
+};

@@ -1,0 +1,12 @@
+{
+    global:
+        f21_ion_ioctl;
+        ion_open;
+        ion_close;
+        ion_alloc;
+        ion_alloc_fd;
+        ion_import;
+        ion_share;
+        ion_free;
+    local: *;
+};

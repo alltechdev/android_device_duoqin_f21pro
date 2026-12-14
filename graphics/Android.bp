@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "libf21_ion",
+    vendor: true,
+    srcs: ["Ion.cpp"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    version_script: "ion.map.txt",
+}
+
+cc_library_shared {
+    name: "libf21_aeabi",
+    vendor: true,
+    compile_multilib: "32",
+    stl: "none",
+    static_libs: ["libclang_rt.builtins-exported"],
+    version_script: "aeabi.map.txt",
+    ldflags: [
+        "-Wl,--undefined=__aeabi_d2ulz",
+        "-Wl,--undefined=__aeabi_f2lz",
+        "-Wl,--undefined=__aeabi_idiv",
+        "-Wl,--undefined=__aeabi_idivmod",
+        "-Wl,--undefined=__aeabi_l2f",
+        "-Wl,--undefined=__aeabi_ldivmod",
+        "-Wl,--undefined=__aeabi_uidiv",
+        "-Wl,--undefined=__aeabi_uidivmod",
+        "-Wl,--undefined=__aeabi_uldivmod",
+    ],
+}
