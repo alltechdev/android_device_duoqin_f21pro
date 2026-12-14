@@ -1,12 +1,10 @@
 # Qin F21 Pro
 
-LineageOS 24 (Android 17) for the MediaTek MT6761. A revision 1 phone
-reached the launcher with [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
-
-With manual modem startup and LTE enabled, Android loaded the SIM and
-registered on LTE. Voice service and mobile data remain unavailable.
-Wi-Fi receives beacons. Association, Bluetooth, audio, suspend and
-revision 2 hardware still need testing.
+LineageOS 24 (Android 17) boots to the launcher with
+[ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
+With manual modem startup, the SIM loads and LTE registers briefly.
+Voice and mobile data remain unavailable. Wi-Fi receives beacons.
+Association, Bluetooth, audio and suspend still need testing.
 
 ## Build inputs
 
@@ -17,6 +15,7 @@ revision 2 hardware still need testing.
 - Install [LLVM with SPARC support](touch/README.md) for the GSL3680 firmware.
 - Extract the [vendor files](proprietary-files.txt) and [audio files](audio/proprietary-files.txt)
   from a local F21 USA 6.1.3 dump. Keep the extracted files local.
+- Build the [IMS app](radio/ims/) from the same firmware before running Soong.
 
 From the workspace root, apply the [DRM composer patch](graphics/drm_hwcomposer.patch)
 once for the PowerVR buffer layout and display retries.

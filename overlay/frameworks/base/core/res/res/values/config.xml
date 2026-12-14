@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
+    <!-- F21 USA 6.1.3 framework-res. Carrier provisioning still applies. -->
+    <bool name="config_device_volte_available">true</bool>
+
     <!-- The matrix supplies all four directions and center. GPIO key code 139 maps to Menu. -->
     <bool name="config_hasPermanentDpad">true</bool>
     <integer name="config_overrideHasPermanentMenuKey">1</integer>
