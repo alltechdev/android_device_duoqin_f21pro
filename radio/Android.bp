@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "libf21_radio_compat",
+    vendor: true,
+    compile_multilib: "both",
+    srcs: ["RadioCompat.cpp"],
+    shared_libs: ["libbase"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}
