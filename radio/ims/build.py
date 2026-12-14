@@ -62,12 +62,15 @@ def build(work, top):
     dex = work / 'dex'
     dex.mkdir()
     subprocess.run([jdk / 'javac', '--release', '8', '-d', classes,
+                    '-cp', tools / 'sdk/36/public/android.jar',
+                    *sorted((HERE / 'compile-only').glob('*.java')), HERE / 'DataAssist.java',
                     HERE / 'RadioMetrics.java', HERE / 'RadioMetricsTest.java'], check=True)
     subprocess.run([jdk / 'java', '-cp', classes, 'org.lineageos.f21.ims.RadioMetricsTest'],
                    check=True)
     subprocess.run([jdk / 'java', '-cp', tools / 'r8/r8.jar', 'com.android.tools.r8.D8',
                     '--min-api', '30', '--lib', tools / 'sdk/36/public/android.jar', '--output',
-                    dex, classes / 'org/lineageos/f21/ims/RadioMetrics.class'], check=True)
+                    dex, classes / 'org/lineageos/f21/ims/RadioMetrics.class',
+                    *sorted((classes / 'org/lineageos/f21/ims').glob('DataAssist*.class'))], check=True)
     app = work / 'local.apk'
     subprocess.run([*apktool, 'b', decoded, '-o', app], check=True)
     with ZipFile(app, 'a') as apk, ZipFile(stock / 'ImsService.apk') as original:

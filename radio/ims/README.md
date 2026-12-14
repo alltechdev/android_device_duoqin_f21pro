@@ -15,4 +15,9 @@ adapts their Android 11 calls for Android 17 and bundles the referenced
 classes. The local metrics adapter counts requests without retaining
 subscriber data. Soong signs the privileged app with the platform key.
 
+DataAssist sends the single SIM's mobile data and roaming preferences
+to the MediaTek assist service, following the F21 USA 6.1.3
+MtkTelephonyAssist protocol. The APK provides the HIDL implementation.
+The Java declarations in `compile-only` stay on the build host.
+
 The generated APK contains proprietary code. Keep it local.

@@ -81,6 +81,10 @@ def adapt(root):
             replace(adapter + suffix, 'Lcom/android/internal/telephony/metrics/TelephonyMetrics;',
                     'Lorg/lineageos/f21/ims/RadioMetrics;', count)
 
+    marker = 'const-string v0, "ImsApp onCreate begin"'
+    replace('ImsApp', marker, 'invoke-static {p0}, Lorg/lineageos/f21/ims/DataAssist;'
+            '->start(Landroid/content/Context;)V\n\n    ' + marker)
+
     for path, text in edits.items():
         path.write_text(text)
 
