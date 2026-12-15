@@ -14,6 +14,9 @@ DEVICE_PACKAGE_OVERLAYS += device/duoqin/f21pro/overlay
 
 PRODUCT_VENDOR_PROPERTIES += ro.sf.lcd_density=208
 
+# Supply a graphic buffer source for surface encoders when Codec2 omits it.
+PRODUCT_SYSTEM_PROPERTIES += debug.stagefright.c2inputsurface=-1
+
 # Use Android's RAM-relative zram size without a flash backing device.
 PRODUCT_VENDOR_PROPERTIES += mmd.zram.enabled=true
 
