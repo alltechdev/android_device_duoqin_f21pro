@@ -6,6 +6,7 @@ PRODUCT_PACKAGES += \
     android.hardware.audio@6.0-impl \
     android.hardware.audio.effect@6.0-impl \
     audio.bluetooth.default \
+    android.hardware.bluetooth.audio-impl:32 \
     audio.r_submix.default \
     audio.usb.default \
     libbundlewrapper \
