@@ -87,8 +87,8 @@ service vendor.ccci_rpcd /vendor/bin/ccci_rpcd 0
     oneshot
 
 # F21 USA 6.1.3 init.cccimdinit.rc. The monitor owns modem power.
-# Wait for Android, calibration and both handshake services before opening it.
-on property:sys.boot_completed=1 && property:vendor.service.nvram_init=Ready && property:init.svc.vendor.ccci_fsd=running && property:init.svc.vendor.ccci_rpcd=running
+# Overlap modem startup with Android once calibration and both transports are ready.
+on property:init.svc.zygote=running && property:vendor.service.nvram_init=Ready && property:init.svc.vendor.ccci_fsd=running && property:init.svc.vendor.ccci_rpcd=running
     start vendor.ccci_mdinit
 
 service vendor.ccci_mdinit /vendor/bin/ccci_mdinit 0
