@@ -42,6 +42,9 @@ on late-fs
 on post-fs-data
     exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram
 
+    # Load the system dependencies before the vendor HCI transport.
+    exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules hci_uart
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/insmod /vendor/lib/modules/btmt6761.ko
     mkdir /data/vendor/wifi 0770 wifi wifi
     mkdir /data/vendor/wifi/wpa 0770 wifi wifi
     mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
