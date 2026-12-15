@@ -138,3 +138,12 @@ PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.r8.counter=150
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.off.r8.counter=50
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_wfc_support=1
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.vilte_support=0
+
+# F21 USA satellite positioning and network assistance.
+PRODUCT_COPY_FILES += \
+    device/duoqin/f21pro/gnss/init.f21.gnss.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.f21.gnss.rc \
+    frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml
+
+# The stock WMT loader publishes this SoC ID for mnld. The ACK driver
+# supports only MT6761 and validates the connectivity IP at startup.
+PRODUCT_VENDOR_PROPERTIES += persist.vendor.connsys.chipid=0x6761

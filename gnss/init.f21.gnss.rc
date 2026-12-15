@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Service names, sockets and ownership follow F21 USA 6.1.3.
+on post-fs-data
+    mkdir /data/vendor/gps 0770 gps system
+    mkdir /data/vendor/agps_supl 0770 gps system
+
+service lbs_hidl_service /vendor/bin/lbs_hidl_service
+    class hal
+    user system
+    group system gps radio inet
+
+service gnss_service /vendor/bin/hw/android.hardware.gnss@2.1-service-mediatek
+    class hal
+    user system
+    group system gps
+
+service mnld /vendor/bin/mnld
+    class main
+    user gps
+    group gps inet system radio wakelock
+    capabilities WAKE_ALARM
+    socket mnld stream 0660 gps system
+
+service agpsd /vendor/bin/mtk_agpsd
+    class main
+    user gps
+    group gps radio inet system
+    socket agpsd stream 0660 gps system
+    socket agpsd2 stream 0660 gps inet
+    socket agpsd3 stream 0660 gps inet

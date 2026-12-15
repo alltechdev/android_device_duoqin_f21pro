@@ -45,6 +45,8 @@ def vulkan_fixup():
 
 
 fixups = {
+    # Android already installs the unrelated netlink libmnl.so.
+    "vendor/bin/mnld": blob_fixup().replace_needed("libmnl.so", "libf21_mnl.so"),
     # Binder needs Android 17 String16 before libmtkutils exports its legacy ABI.
     'vendor/bin/hw/mtkfusionrild': blob_fixup().add_needed('libutils.so'),
     ('vendor/lib/libsysenv.so', 'vendor/lib64/libsysenv.so', 'vendor/lib64/libnvram.so'):
@@ -153,34 +155,36 @@ cc_prebuilt_library_shared {
 """)
 
 
-def generate_ut_interface():
-    # The UT plugin calls back into its loader for five UtConfig methods.
-    # Expose the loader's exports only to Soong's ELF checker. Both runtime
-    # libraries retain the stock DT_NEEDED order and contents.
+def generate_loader_interface(directory, loader, interface, bits, client, extra=()):
+    # Plugins resolve callbacks from their loader. Give the ELF checker its
+    # exports without installing a duplicate or changing DT_NEEDED order.
     vendor = Path(module.vendor_path)
     tool = Path(__file__).resolve().parents[3] / 'prebuilts/clang/host/linux-x86/clang-r584948/bin/llvm-ifs'
-    source = vendor / 'proprietary/vendor/lib64/libutinterface_md.so'
-    target = vendor / 'ut-interface'
+    source = vendor / 'proprietary/vendor' / loader
+    target = vendor / directory
     target.mkdir(exist_ok=True)
     subprocess.run([tool, '--input-format=ELF', '--strip-needed', '--strip-undefined',
-                    f'--output-elf={target / source.name}', source], check=True)
-    (target / 'Android.bp').write_text("""// Generated from F21 UT loader exports.
-cc_prebuilt_library_shared {
-    name: "libutinterface_md.link",
-    stem: "libutinterface_md",
+                    f'--soname={interface}.so', f'--output-elf={target / interface}.so',
+                    source], check=True)
+    (target / 'Android.bp').write_text(f"""// Generated from F21 {loader} exports.
+cc_prebuilt_library_shared {{
+    name: "{interface}.link",
+    stem: "{interface}",
     vendor: true,
     installable: false,
-    compile_multilib: "64",
-    strip: { none: true },
-    srcs: ["libutinterface_md.so"],
-}
+    compile_multilib: "{bits}",
+    strip: {{ none: true }},
+    srcs: ["{interface}.so"],
+}}
 """)
     bp = vendor / 'Android.bp'
     text = bp.read_text()
-    start = text.index('name: "libutinterface_custom_md",')
+    start = text.index(f'name: "{client}",')
     end = text.index('\n}', start)
     pos = text.index('shared_libs: [', start, end) + len('shared_libs: [')
-    bp.write_text(text[:pos] + '\n                "libutinterface_md.link",' + text[pos:])
+    libs = (interface + '.link', *extra)
+    entries = ''.join(f'\n                "{name}",' for name in libs)
+    bp.write_text(text[:pos] + entries + text[pos:])
 
 
 if __name__ == '__main__':
@@ -189,4 +193,9 @@ if __name__ == '__main__':
     # Makefile regeneration and incomplete copies skip postprocessing.
     verify_clark()
     generate_pvr_interface()
-    generate_ut_interface()
+    generate_loader_interface('ut-interface', 'lib64/libutinterface_md.so',
+                              'libutinterface_md', 64, 'libutinterface_custom_md')
+    # mnld exports mtk_gps_sys_agps_disaptcher_callback and loads libcutils
+    # for property_get. Neither is a direct DT_NEEDED entry of the GPS DSO.
+    generate_loader_interface('mnld-interface', 'bin/mnld', 'libf21_mnld',
+                              32, 'libf21_mnl', ('libcutils',))

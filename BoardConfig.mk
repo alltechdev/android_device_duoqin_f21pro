@@ -93,6 +93,7 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/duoqin/f21pro/sepolicy/system_ext/pri
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/graphics/manifest.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/manifest_keymaster.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/radio/manifest.xml
+DEVICE_MANIFEST_FILE += device/duoqin/f21pro/gnss/manifest.xml
 
 include device/duoqin/f21pro/audio/BoardConfigAudio.mk
 

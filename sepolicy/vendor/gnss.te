@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+type vendor_f21_mnld, domain;
+type vendor_f21_mnld_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_agpsd, domain;
+type vendor_f21_agpsd_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_lbs, domain;
+type vendor_f21_lbs_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_lbs_hwservice, hwservice_manager_type, protected_hwservice;
+type vendor_f21_gps_data, file_type, data_file_type;
+type vendor_f21_supl_data, file_type, data_file_type;
+type vendor_f21_mnld_socket, file_type;
+type vendor_f21_agpsd_socket, file_type;
+
+init_daemon_domain(vendor_f21_mnld)
+init_daemon_domain(vendor_f21_agpsd)
+init_daemon_domain(vendor_f21_lbs)
+net_domain(vendor_f21_agpsd)
+net_domain(vendor_f21_mnld)
+wakelock_use(vendor_f21_mnld)
+allow vendor_f21_mnld self:global_capability2_class_set wake_alarm;
+allow vendor_f21_mnld gnss_device:chr_file rw_file_perms;
+allow vendor_f21_mnld vendor_f21_gps_data:dir create_dir_perms;
+allow vendor_f21_mnld vendor_f21_gps_data:file create_file_perms;
+allow vendor_f21_agpsd vendor_f21_supl_data:dir create_dir_perms;
+allow vendor_f21_agpsd vendor_f21_supl_data:file create_file_perms;
+r_dir_file(vendor_f21_agpsd, vendor_f21_gps_data)
+
+allow init { vendor_f21_mnld_socket vendor_f21_agpsd_socket }:sock_file create_file_perms;
+unix_socket_connect(hal_gnss_default, vendor_f21_mnld, vendor_f21_mnld)
+unix_socket_connect(vendor_f21_mnld, vendor_f21_agpsd, vendor_f21_agpsd)
+unix_socket_connect(vendor_f21_agpsd, vendor_f21_mnld, vendor_f21_mnld)
+
+hwbinder_use(vendor_f21_lbs)
+get_prop(vendor_f21_lbs, hwservicemanager_prop)
+hwbinder_use(vendor_f21_mnld)
+hwbinder_use(vendor_f21_agpsd)
+add_hwservice(vendor_f21_lbs, vendor_f21_lbs_hwservice)
+allow { hal_gnss_default vendor_f21_mnld vendor_f21_agpsd } vendor_f21_lbs_hwservice:hwservice_manager find;
+binder_call(hal_gnss_default, vendor_f21_lbs)
+binder_call(vendor_f21_mnld, vendor_f21_lbs)
+binder_call(vendor_f21_agpsd, vendor_f21_lbs)
+binder_call(vendor_f21_lbs, hal_gnss_default)
+binder_call(vendor_f21_lbs, vendor_f21_mnld)
+binder_call(vendor_f21_lbs, vendor_f21_agpsd)
+
+# gps.default exchanges HAL commands and replies with mnld over abstract sockets.
+allow hal_gnss_default vendor_f21_mnld:unix_dgram_socket sendto;
+allow vendor_f21_mnld hal_gnss_default:unix_dgram_socket sendto;
+
+# The F21 USA assistance daemon uses the MD1 IPC UART on CCCI queue 1.
+type vendor_f21_agps_device, dev_type;
+allow vendor_f21_agpsd vendor_f21_agps_device:chr_file rw_file_perms;
+allow vendor_f21_agpsd vendor_f21_mnld:unix_dgram_socket sendto;
+allow vendor_f21_mnld vendor_f21_agpsd:unix_dgram_socket sendto;
+unix_socket_connect(rild, vendor_f21_agpsd, vendor_f21_agpsd)
+allow vendor_f21_agpsd rild:unix_dgram_socket sendto;
+allow rild vendor_f21_mnld:unix_dgram_socket sendto;
+
+# F21 USA mnld checks the SoC identity and waits for calibration readiness.
+vendor_internal_prop(vendor_f21_connsys_chip_prop)
+vendor_internal_prop(vendor_f21_gps_prop)
+set_prop(vendor_init, vendor_f21_connsys_chip_prop)
+get_prop(hal_gnss_default, vendor_f21_connsys_chip_prop)
+get_prop(vendor_f21_mnld, vendor_f21_connsys_chip_prop)
+get_prop(vendor_f21_mnld, vendor_f21_nvram_init_prop)
+get_prop(vendor_f21_mnld, hwservicemanager_prop)
+set_prop(vendor_f21_mnld, vendor_f21_gps_prop)
+allow vendor_f21_mnld mnt_vendor_file:dir search;
+allow vendor_f21_mnld nvdata_file:dir search;
+allow vendor_f21_mnld nvdata_file:lnk_file read;
+allow vendor_f21_mnld vendor_f21_lbs:unix_dgram_socket sendto;
+allow vendor_f21_agpsd vendor_f21_lbs:unix_dgram_socket sendto;
+allow vendor_f21_agpsd mnt_vendor_file:dir search;
+allow vendor_f21_mnld nvcfg_file:dir search;
+allow vendor_f21_mnld fwk_sensor_hwservice:hwservice_manager find;

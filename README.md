@@ -12,6 +12,8 @@ passed file transfers in both directions. Bluetooth LE passed discovery,
 reconnection and data exchange while Wi-Fi was active. Classic Bluetooth
 audio and suspend remain under test.
 
+GNSS reports satellite status. A position fix remains unverified.
+
 ## Build inputs
 
 - Place this tree at `device/duoqin/f21pro` in a

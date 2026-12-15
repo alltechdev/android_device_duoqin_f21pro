@@ -88,3 +88,6 @@ vendor.ril.imsconfig.force.notify    u:object_r:vendor_f21_ims_input_prop:s0 exa
 vendor.ril.simswitch.no_reset_support    u:object_r:vendor_f21_ims_input_prop:s0 exact string
 vendor.ril.special.ecclist    u:object_r:vendor_f21_ims_input_prop:s0 exact string
 vendor.ril.special.ecclist1    u:object_r:vendor_f21_ims_input_prop:s0 exact string
+persist.vendor.connsys.chipid    u:object_r:vendor_f21_connsys_chip_prop:s0 exact string
+vendor.gps.clock.type    u:object_r:vendor_f21_gps_prop:s0 exact string
+vendor.gps.gps.version    u:object_r:vendor_f21_gps_prop:s0 exact string
