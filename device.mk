@@ -4,6 +4,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 PRODUCT_SHIPPING_API_LEVEL := 30
+
+# API 30 selects schedtune. Restore Android 17's CPU profiles on ACK 6.18.
+PRODUCT_COPY_FILES += \
+    device/duoqin/f21pro/rootdir/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 AB_OTA_PARTITIONS := boot product system vendor vbmeta vbmeta_system vbmeta_vendor
 
