@@ -79,3 +79,113 @@
    if (err != 0 && args.seamless) {
      ALOGE(
          "Seamless commit failed, retrying a full modeset (visual artifacts may "
+--- a/hwc/HwcDisplay.cpp
++++ b/hwc/HwcDisplay.cpp
+@@ -22,6 +22,7 @@
+ #include <cstdint>
+ #include <sstream>
+
++#include <android-base/properties.h>
+ #include <ui/ColorSpace.h>
+ #include <ui/GraphicTypes.h>
+ #include <utils/Trace.h>
+@@ -226,6 +227,15 @@
+   if (hwc_->GetResMan().UseColorPipeline())
+     SetOutputType(new_config->output_type);
+
++  if (defer_initial_modeset_) {
++    // The only mode is already scanning out the bootloader splash. Advertise
++    // its timing now and replace it atomically with the first composed frame.
++    configs_.active_config_id = config;
++    staged_mode_config_id_.reset();
++    vsync_worker_->SetVsyncPeriodNs(new_config->mode.GetVSyncPeriodNs());
++    return ConfigError::kNone;
++  }
++
+   // Create atomic commit args for a blocking modeset. There's no need to do a
+   // separate test commit, since the commit does a test anyways.
+   std::optional<LayerData> modeset_layer_data = GetModesetLayerData(new_config);
+@@ -605,6 +615,17 @@
+     return HwcDisplay::Error::kNone;
+   }
+   bool enabled = mode != PowerMode::kOff;
++  if (defer_initial_modeset_) {
++    if (mode == PowerMode::kOn) {
++      return HwcDisplay::Error::kNone;
++    }
++    // A power transition before the first frame still needs a real CRTC
++    // for the normal teardown path to disable the panel.
++    defer_initial_modeset_ = false;
++    if (SetConfig(configs_.active_config_id) != ConfigError::kNone) {
++      return HwcDisplay::Error::kBadParameter;
++    }
++  }
+
+   // If the request is to enable the display, the CRTC is not active, and an
+   // active config is set, try to reconfigure the pipeline with SetConfig.
+@@ -667,6 +688,7 @@
+ }
+
+ void HwcDisplay::Deinit() {
++  defer_initial_modeset_ = false;
+   if (pipeline_ != nullptr) {
+     AtomicCommitArgs a_args{};
+     a_args.composition = std::make_shared<LayerToPlaneJoiningPlan>();
+@@ -755,12 +777,21 @@
+     return false;
+   }
+
++  // F21 has one fixed panel mode. A black dummy modeset would replace the
++  // splash while SurfaceFlinger waits for its first boot animation buffer.
++  defer_initial_modeset_ = !IsInHeadlessMode() && !is_virtual_ &&
++                           handle_ == kPrimaryDisplay && frame_no_ == 0 &&
++                           configs_.hwc_configs.size() == 1 &&
++                           GetPipe().connector->Get()->IsInternal() &&
++                           base::GetProperty("ro.product.vendor.device", "") ==
++                               "f21pro";
+   if (SetConfig(configs_.preferred_config_id) !=
+       HwcDisplay::ConfigError::kNone) {
+     return false;
+   }
+
+-  if (!IsInHeadlessMode() && GetPipe().connector->Get()->IsInternal()) {
++  if (!defer_initial_modeset_ && !IsInHeadlessMode() &&
++      GetPipe().connector->Get()->IsInternal()) {
+     SetConfigGroupsForActiveConfig();
+   }
+   return true;
+@@ -1054,6 +1085,13 @@
+     a_args.display_mode = staged_config->mode;
+     a_args.seamless = true;
+   }
++  if (defer_initial_modeset_) {
++    // Use the same allow-modeset request for validation and presentation.
++    a_args.display_mode = GetCurrentConfig()->mode;
++    a_args.power_mode = PowerMode::kOn;
++    a_args.seamless = false;
++    a_args.blocking = true;
++  }
+
+   auto hdcp_state = hdcpcon_ ? hdcpcon_->GetHdcpState()
+                              : HdcpController::HdcpState::kUndesired;
+@@ -1227,7 +1265,10 @@
+ void HwcDisplay::ApplyCommitChanges(const AtomicCommitArgs &a_args,
+                                     const AtomicCommitResult &result) {
+   writeback_complete_fence_ = result.writeback_complete_fence;
+-  if (a_args.display_mode) {
++  if (defer_initial_modeset_) {
++    defer_initial_modeset_ = false;
++    ALOGI("F21: first frame modeset committed");
++  } else if (a_args.display_mode) {
+     // Get the vsync period before updating active_config_id.
+     uint32_t prev_vperiod_ns = GetCurrentVsyncPeriodNs();
+     vsync_worker_->SetVsyncTimestampTracking(false);
+--- a/hwc/HwcDisplay.h
++++ b/hwc/HwcDisplay.h
+@@ -388,5 +388,6 @@
+
+   SharedFd writeback_complete_fence_;
+
++  bool defer_initial_modeset_ = false;
+   uint32_t frame_no_ = 0;
+   std::map<CompositionAttributes, CompositionStats> comp_stats_{};
