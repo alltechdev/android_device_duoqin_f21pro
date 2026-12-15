@@ -129,6 +129,8 @@ PRODUCT_VENDOR_PROPERTIES += persist.vendor.volte_support=1
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk.volte.enable=1
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_ct_volte_support=1
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_lte_support=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_embms_support=1
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.mtk_fd_support=1
 PRODUCT_VENDOR_PROPERTIES += ro.vendor.sim_me_lock_mode=0
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.counter=150
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.off.counter=50
