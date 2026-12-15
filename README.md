@@ -2,12 +2,15 @@
 
 LineageOS 24 (Android 17) boots to the launcher with
 [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
-The modem starts automatically. The SIM loads, IMS registers and LTE
-data passes traffic. Outgoing calls connect. Two-way audio, incoming
+
+LTE data, IMS registration and outgoing calls have worked on the test
+phone. LTE registration remains intermittent. Two-way audio, incoming
 calls and message delivery still need verification.
-The phone joined an open 2.4 GHz Wi-Fi network
-and exchanged local pings with the access point. Some replies were lost.
-WPA2, Bluetooth and suspend remain under test.
+
+The phone joined open and WPA2 Personal networks on 2.4 GHz. WPA2
+passed file transfers in both directions. Bluetooth LE passed discovery,
+reconnection and data exchange while Wi-Fi was active. Classic Bluetooth
+audio and suspend remain under test.
 
 ## Build inputs
 
