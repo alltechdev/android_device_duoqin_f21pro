@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: Apache-2.0
+/system/lib/modules/[^/]+\.ko    u:object_r:f21_system_module_file:s0

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# F21 stores GKI modules on system. Limit module loading to kernel objects.
+type f21_system_module_file, file_type, system_file_type;
+allow modprobe f21_system_module_file:file r_file_perms;
+allow modprobe f21_system_module_file:system module_load;

@@ -14,6 +14,9 @@ DEVICE_PACKAGE_OVERLAYS += device/duoqin/f21pro/overlay
 
 PRODUCT_VENDOR_PROPERTIES += ro.sf.lcd_density=208
 
+# Use Android's RAM-relative zram size without a flash backing device.
+PRODUCT_VENDOR_PROPERTIES += mmd.zram.enabled=true
+
 # Recovery and normal boot share the v2 ramdisk.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 
