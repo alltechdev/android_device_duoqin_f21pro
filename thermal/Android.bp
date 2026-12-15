@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_binary {
+    name: "android.hardware.thermal-service.f21pro",
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: ["Sensors.cpp", "service.cpp"],
+    shared_libs: [
+        "android.hardware.thermal-V3-ndk",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    init_rc: ["thermal.rc"],
+    vintf_fragments: ["thermal.xml"],
+}

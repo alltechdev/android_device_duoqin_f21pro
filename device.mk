@@ -82,6 +82,7 @@ PRODUCT_PACKAGES += \
 
 # AOSP BatteryMonitor reads the MT6357 gauge and MT6370 USB supplies.
 PRODUCT_PACKAGES += android.hardware.health-service.example
+PRODUCT_PACKAGES += android.hardware.thermal-service.f21pro
 
 $(call inherit-product, device/duoqin/f21pro/audio/audio.mk)
 

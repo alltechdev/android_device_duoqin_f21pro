@@ -1,0 +1,2 @@
+# Thermal policy and trip writes remain in the kernel.
+r_dir_file(hal_thermal_default, sysfs_thermal)
