@@ -68,6 +68,8 @@ set_prop(vendor_f21_mnld, vendor_f21_gps_prop)
 allow vendor_f21_mnld mnt_vendor_file:dir search;
 allow vendor_f21_mnld nvdata_file:dir search;
 allow vendor_f21_mnld nvdata_file:lnk_file read;
+# mnld requests the GPS record from libnvram in read-only mode.
+allow vendor_f21_mnld nvdata_file:file { getattr open read };
 allow vendor_f21_mnld vendor_f21_lbs:unix_dgram_socket sendto;
 allow vendor_f21_agpsd vendor_f21_lbs:unix_dgram_socket sendto;
 allow vendor_f21_agpsd mnt_vendor_file:dir search;
