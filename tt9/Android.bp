@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Traditional T9 by sspanak and contributors. See README.md for provenance.
+android_app_import {
+    name: "F21TraditionalT9",
+    apk: "TT9.apk",
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+    default_dev_cert: true,
+    product_specific: true,
+    filename: "TT9.apk",
+}

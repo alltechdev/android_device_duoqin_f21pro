@@ -24,6 +24,7 @@ GNSS reports satellite status. A position fix remains unverified.
 - Extract the [vendor files](proprietary-files.txt) and [audio files](audio/proprietary-files.txt)
   from a local F21 USA 6.1.3 dump. Keep the extracted files local.
 - Build the [IMS app](radio/ims/) from the same firmware before running Soong.
+- Build [Traditional T9 Lite](tt9/) with `python3 device/duoqin/f21pro/tt9/build.py` before running Soong.
 
 From the workspace root, apply the [DRM composer patch](graphics/drm_hwcomposer.patch)
 and [carrier patch](radio/f21-carrier.patch) once. The latter restores
