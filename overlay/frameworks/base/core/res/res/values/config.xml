@@ -7,6 +7,8 @@
     <!-- The matrix supplies all four directions and center. GPIO key code 139 maps to Menu. -->
     <bool name="config_hasPermanentDpad">true</bool>
     <integer name="config_overrideHasPermanentMenuKey">1</integer>
+    <!-- The keypad has Back and Menu, but no Home or Recents. -->
+    <bool name="config_showNavigationBar">true</bool>
     <bool name="config_allowAllRotations">true</bool>
 
     <!-- F21 Pro USA Android 11, MediaTek FrameworkResOverlay. -->
