@@ -9,11 +9,11 @@ struct Handle {
 };
 
 static std::vector<uint64_t> events;
-static bool fail;
+static bool fail, failStart;
 static bool mockSync(int fd, uint64_t flags) {
     assert(fd == 11);
     events.push_back(flags);
-    return !fail;
+    return !fail && (!failStart || (flags & DMA_BUF_SYNC_END));
 }
 
 int main() {
@@ -43,6 +43,7 @@ int main() {
     assert(access.begin(&h, 11, false));
     assert(access.begin(&h, 11, false));
     assert(!access.begin(&h, 11, true));
+    assert(!access.reread(&h));
     assert(access.end(&h));
     assert(events.size() == 1);
     assert(access.end(&h));
@@ -61,4 +62,21 @@ int main() {
     fail = true;
     assert(!access.end(&h));
     assert(access.end(&h)); // No retained state after the failed END.
+
+    fail = false;
+    for (bool retry : {false, true}) {
+        events.clear();
+        assert(access.begin(&h, 11, false));
+        failStart = true;
+        assert(!access.reread(&h));
+        assert(!access.begin(&h, 11, false));
+        assert(events.size() == 3);
+        failStart = false;
+        if (retry) {
+            assert(access.reread(&h));
+            assert(events.at(3) == DMA_BUF_SYNC_READ);
+        }
+        assert(access.end(&h));
+        assert(events.size() == (retry ? 5u : 3u));
+    }
 }

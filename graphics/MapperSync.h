@@ -32,7 +32,7 @@ inline bool syncBuffer(int fd, uint64_t flags) {
     int rc;
     do {
         rc = ioctl(fd, DMA_BUF_IOCTL_SYNC, &sync);
-    } while (rc < 0 && errno == EINTR);
+    } while (rc < 0 && (errno == EINTR || errno == EAGAIN));
     return rc == 0;
 }
 
@@ -40,7 +40,7 @@ inline bool syncBuffer(int fd, uint64_t flags) {
 // mutex across a call into the vendor mapper or a client callback.
 template<bool (*Sync)(int, uint64_t) = syncBuffer>
 class ReadAccess {
-    struct State { int fd; uint64_t access; unsigned readers; };
+    struct State { int fd; uint64_t access; unsigned readers; bool active; };
     std::mutex mutex;
     std::map<void*, State> locks;
 
@@ -50,14 +50,14 @@ public:
         std::lock_guard guard(mutex);
         auto it = locks.find(buffer);
         if (it != locks.end()) {
-            if (write || it->second.access != DMA_BUF_SYNC_READ || it->second.fd != fd)
+            if (!it->second.active || write || it->second.access != DMA_BUF_SYNC_READ || it->second.fd != fd)
                 return false;
             ++it->second.readers;
             return true;
         }
         uint64_t access = write ? DMA_BUF_SYNC_RW : DMA_BUF_SYNC_READ;
         if (!Sync(fd, DMA_BUF_SYNC_START | access)) return false;
-        locks.emplace(buffer, State{fd, access, 1});
+        locks.emplace(buffer, State{fd, access, 1, true});
         return true;
     }
 
@@ -65,7 +65,7 @@ public:
         std::lock_guard guard(mutex);
         auto it = locks.find(buffer);
         if (it == locks.end() || --it->second.readers) return true;
-        bool ok = Sync(it->second.fd, DMA_BUF_SYNC_END | it->second.access);
+        bool ok = !it->second.active || Sync(it->second.fd, DMA_BUF_SYNC_END | it->second.access);
         locks.erase(it);
         return ok;
     }
@@ -75,8 +75,12 @@ public:
         auto it = locks.find(buffer);
         if (it == locks.end()) return true;
         State& state = it->second;
-        return Sync(state.fd, DMA_BUF_SYNC_END | state.access) &&
-               Sync(state.fd, DMA_BUF_SYNC_START | state.access);
+        // A second reader may still be touching the mapped image.
+        if (state.readers != 1) return false;
+        if (state.active && !Sync(state.fd, DMA_BUF_SYNC_END | state.access))
+            return false;
+        state.active = Sync(state.fd, DMA_BUF_SYNC_START | state.access);
+        return state.active;
     }
 };
 }  // namespace f21
