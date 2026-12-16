@@ -94,6 +94,7 @@ DEVICE_MANIFEST_FILE += device/duoqin/f21pro/graphics/manifest.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/manifest_keymaster.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/radio/manifest.xml
 DEVICE_MANIFEST_FILE += device/duoqin/f21pro/gnss/manifest.xml
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += device/duoqin/f21pro/framework_compatibility_matrix.xml
 
 include device/duoqin/f21pro/audio/BoardConfigAudio.mk
 
