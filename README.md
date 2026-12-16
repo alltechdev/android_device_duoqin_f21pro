@@ -31,12 +31,21 @@ GNSS reports satellite status. A position fix remains unverified.
 - Build the [IMS app](radio/ims/) from the same firmware before running Soong.
 - Build [Traditional T9 Lite](tt9/) with `python3 device/duoqin/f21pro/tt9/build.py` before running Soong.
 
+Install the [End key sources](platform/) in a clean checkout.
+Use [frameworks/base](https://github.com/LineageOS/android_frameworks_base/tree/abe81da4adf8515555ddc06716df3518fe88a22d) and
+[Launcher3](https://github.com/LineageOS/android_packages_apps_Launcher3/tree/cdbaf5ab58de2cd776730e69ce782831026eaf3d).
+The F21 changes add power behavior 10 to Android and Quickstep. End returns
+Home from apps and Overview, then sleeps on Home. Keep the policy and
+overlay together.
+
 Apply the patches below once from the workspace root. The [hostapd patch](wifi/hostapd-legacy-11g.patch)
 allows 802.11g when the radio lacks HT support. The [carrier patch](radio/f21-carrier.patch) restores
 the F21 USA 6.1.3 VoLTE provisioning default for the Verizon fallback
 profile on this device.
 
 ```sh
+cp -R device/duoqin/f21pro/platform/frameworks/base/. frameworks/base/
+cp -R device/duoqin/f21pro/platform/packages/apps/Launcher3/. packages/apps/Launcher3/
 git -C external/drm_hwcomposer apply "$PWD/device/duoqin/f21pro/graphics/drm_hwcomposer.patch"
 git -C external/wpa_supplicant_8 apply "$PWD/device/duoqin/f21pro/wifi/hostapd-legacy-11g.patch"
 git -C packages/apps/Launcher3 apply "$PWD/device/duoqin/f21pro/launcher/home-dial.patch"
