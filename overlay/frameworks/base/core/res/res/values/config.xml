@@ -4,10 +4,10 @@
     <!-- F21 USA 6.1.3 framework-res. Carrier provisioning still applies. -->
     <bool name="config_device_volte_available">true</bool>
 
-    <!-- The matrix supplies all four directions and center. GPIO key code 139 maps to Menu. -->
+    <!-- The matrix supplies all four directions and center. GPIO key code 139 requests sleep. -->
     <bool name="config_hasPermanentDpad">true</bool>
-    <integer name="config_overrideHasPermanentMenuKey">1</integer>
-    <!-- The keypad has Back and Menu, but no Home or Recents. -->
+    <integer name="config_overrideHasPermanentMenuKey">2</integer>
+    <!-- The keypad has Back but no dedicated Home or Recents key. -->
     <bool name="config_showNavigationBar">true</bool>
     <bool name="config_allowAllRotations">true</bool>
 

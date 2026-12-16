@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# The dedicated top-left Owl key only turns the display off.
+key 139 SLEEP

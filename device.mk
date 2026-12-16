@@ -31,6 +31,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 PRODUCT_COPY_FILES += \
     device/duoqin/f21pro/rootdir/init.mt6761.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.mt6761.rc \
     device/duoqin/f21pro/keylayout/mtk-kpd.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/mtk-kpd.kl \
+    device/duoqin/f21pro/keylayout/odm_gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/odm_gpio-keys.kl \
     device/duoqin/f21pro/rootdir/fstab.mt6761:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.mt6761 \
     device/duoqin/f21pro/rootdir/fstab.mt6761:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6761
 
