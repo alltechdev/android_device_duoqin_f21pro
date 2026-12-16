@@ -180,6 +180,14 @@ inline int32_t scaled(int32_t current, uint32_t q8,
     return clamp(value, low, high);
 }
 
+// Predict whether maximum exposure can still reach the metering band.
+// Use the same highlight protection as the ordinary exposure controller.
+inline constexpr bool needsFlash(const Limits& l, Pair applied, const Stats& s) {
+    return valid(l, applied) && validStats(s) && s.saturated * 100u < sites * 2u &&
+           uint64_t(s.green) * l.maxLines * l.maxGain <
+                   uint64_t(target - deadband) * applied.lines * applied.gain;
+}
+
 // 'applied' is the confirmed pair associated with this frame.
 // The return value is a proposal, never an acknowledgement.
 inline Decision decide(const Limits& l, Pair applied,

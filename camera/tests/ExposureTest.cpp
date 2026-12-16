@@ -8,6 +8,12 @@
 
 namespace ae = f21::ae;
 
+static_assert(ae::needsFlash(ae::rear, ae::defaults(ae::rear), {64, 0, 0}));
+static_assert(!ae::needsFlash(ae::rear, {200, 16}, {64, 0, 0}));
+static_assert(!ae::needsFlash(ae::rear, ae::defaults(ae::rear), {64, 300, 0}));
+static_assert(!ae::needsFlash(ae::rear, {1982, 248}, {288, 0, 0}));
+static_assert(ae::needsFlash(ae::rear, {1982, 248}, {287, 0, 0}));
+
 constexpr unsigned W = 128;
 constexpr unsigned H = 96;
 

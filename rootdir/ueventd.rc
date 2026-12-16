@@ -39,3 +39,6 @@
 
 # V4L2 assigns video numbers at probe time. Match a trailing digit via fnmatch.
 /dev/video*[0-9] 0660 root camera
+
+# Only FLED1 has a camera-controlled brightness attribute.
+/sys/class/leds/white:torch brightness 0600 cameraserver camera

@@ -19,6 +19,7 @@
 #define HARDWARE_INTERFACES_CAMERA_DEVICE_DEFAULT_EXTERNALCAMERADEVICESESSION_H_
 
 #include "F21Exposure.h"
+#include "F21FrameLight.h"
 #include <ExternalCameraUtils.h>
 #include <SimpleThread.h>
 #include <aidl/android/hardware/camera/common/Status.h>
@@ -259,7 +260,8 @@ class ExternalCameraDeviceSession : public BnCameraDeviceSession, public OutputT
 
 
     std::unique_ptr<V4L2Frame> dequeueV4l2FrameLocked(
-            /*out*/ nsecs_t* shutterTs, bool automatic, f21::ae::State* aeState);  // Called with mLock held
+            /*out*/ nsecs_t* shutterTs, bool automatic, f21::ae::State* aeState,
+            f21::CaptureLight& light, uint8_t* flashState);  // Called with mLock held
 
     void enqueueV4l2Frame(const std::shared_ptr<V4L2Frame>&);
 
@@ -323,6 +325,8 @@ class ExternalCameraDeviceSession : public BnCameraDeviceSession, public OutputT
     //    - closed by user
     //    - init failed
     //    - camera disconnected
+    friend class ExternalCameraDevice;
+    std::unique_ptr<f21::CameraTorchLease> mTorchLease;
     bool mClosed = false;
     bool mInitialized = false;
     bool mInitFail = false;
@@ -387,6 +391,7 @@ class ExternalCameraDeviceSession : public BnCameraDeviceSession, public OutputT
     // Flush must interrupt an in-progress dequeue before taking mInterfaceLock.
     std::atomic<unsigned> mCancelling{0};
     std::deque<uint32_t> mAvailable;  // protected by mV4l2BufferLock
+    bool mDarkLimit = false;  // last unlit measurement under mLock
     f21::ae::Pair mExposure{};  // next request, protected by mLock
     int mPendingIndex = -1;  // protected by mLock
     int64_t mCaptureStart = 0;

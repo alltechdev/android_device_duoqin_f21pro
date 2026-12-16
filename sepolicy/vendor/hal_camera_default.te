@@ -1,2 +1,9 @@
 # Import preview buffers using the platform graphics mapper.
 hal_client_domain(hal_camera_default, hal_graphics_allocator)
+
+# Allow the rear torch controller to verify the hardware cutoff.
+type vendor_f21_sysfs_torch_level, fs_type, sysfs_type;
+type vendor_f21_sysfs_torch_status, fs_type, sysfs_type;
+allow hal_camera_default vendor_f21_sysfs_torch_level:file { open read write };
+allow hal_camera_default vendor_f21_sysfs_torch_status:file { open read };
+allow hal_camera_default sysfs_leds:dir search;

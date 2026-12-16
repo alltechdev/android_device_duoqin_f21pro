@@ -44,7 +44,8 @@ class ExternalCameraDevice : public BnCameraDevice {
     // be multiple CameraDevice trying to access the same physical camera.  Also, provider will have
     // to keep track of all CameraDevice objects in order to notify CameraDevice when the underlying
     // camera is detached.
-    ExternalCameraDevice(const std::string& devicePath, const ExternalCameraConfig& config);
+    ExternalCameraDevice(const std::string& devicePath, const ExternalCameraConfig& config,
+                         std::shared_ptr<f21::TorchUnit> torch);
     ~ExternalCameraDevice() override;
 
     ndk::ScopedAStatus getCameraCharacteristics(CameraMetadata* _aidl_return) override;
@@ -127,6 +128,7 @@ class ExternalCameraDevice : public BnCameraDevice {
     Mutex mLock;
     bool mInitialized = false;
     bool mInitFailed = false;
+    const std::shared_ptr<f21::TorchUnit> mTorch;
     std::string mCameraId;
     std::string mDevicePath;
     const ExternalCameraConfig mCfg;

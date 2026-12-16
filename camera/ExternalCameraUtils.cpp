@@ -793,7 +793,9 @@ status_t fillCaptureResultCommon(CameraMetadata& md, nsecs_t timestamp,
     UPDATE(md, ANDROID_CONTROL_AWB_LOCK, &awbLock, 1);
 
     const uint8_t flashState = ANDROID_FLASH_STATE_UNAVAILABLE;
-    UPDATE(md, ANDROID_FLASH_STATE, &flashState, 1);
+    if (!md.exists(ANDROID_FLASH_STATE)) {
+        UPDATE(md, ANDROID_FLASH_STATE, &flashState, 1);
+    }
 
     // This means pipeline latency of X frame intervals. The maximum number is 4.
     const uint8_t requestPipelineMaxDepth = 4;

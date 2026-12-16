@@ -477,8 +477,12 @@ ScopedAStatus ExternalCameraDeviceSession::flush() {
     if (status != Status::OK) {
         return fromStatus(status);
     }
+    if (mTorchLease && mCameraId == "0" &&
+        mTorchLease->session.finish(false) == f21::TorchState::Fault) {
+        status = Status::INTERNAL_ERROR;
+    }
     mOutputThread->flush();
-    return fromStatus(Status::OK);
+    return fromStatus(status);
 }
 
 ScopedAStatus ExternalCameraDeviceSession::getCaptureRequestMetadataQueue(
@@ -600,13 +604,47 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
         return *value == off || *value == on;
     };
     if (!readMode(ANDROID_CONTROL_MODE, ANDROID_CONTROL_MODE_OFF, ANDROID_CONTROL_MODE_AUTO,
-                  &control) ||
-        !readMode(ANDROID_CONTROL_AE_MODE, ANDROID_CONTROL_AE_MODE_OFF, ANDROID_CONTROL_AE_MODE_ON,
-                  &ae)) {
-        return Status::ILLEGAL_ARGUMENT;
+                  &control)) return Status::ILLEGAL_ARGUMENT;
+    auto* lamp = mCameraId == "0" && mTorchLease ? &mTorchLease->session : nullptr;
+    if (md.exists(ANDROID_CONTROL_AE_MODE)) {
+        const auto entry = md.find(ANDROID_CONTROL_AE_MODE);
+        if (entry.type != TYPE_BYTE || entry.count != 1) return Status::ILLEGAL_ARGUMENT;
+        ae = entry.data.u8[0];
     }
     if (control == ANDROID_CONTROL_MODE_OFF) ae = ANDROID_CONTROL_AE_MODE_OFF;
-    const bool automatic = ae == ANDROID_CONTROL_AE_MODE_ON;
+    const bool automatic = ae != ANDROID_CONTROL_AE_MODE_OFF;
+    const bool force = ae == ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH;
+    const bool autoFlash = ae == ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH;
+    if (automatic && ae != ANDROID_CONTROL_AE_MODE_ON && !(lamp && (force || autoFlash)))
+        return Status::ILLEGAL_ARGUMENT;
+    uint8_t flash = ANDROID_FLASH_MODE_OFF;
+    if (md.exists(ANDROID_FLASH_MODE)) {
+        const auto mode = md.find(ANDROID_FLASH_MODE);
+        if (mode.type != TYPE_BYTE || mode.count != 1) return Status::ILLEGAL_ARGUMENT;
+        flash = mode.data.u8[0];
+        if (flash != ANDROID_FLASH_MODE_OFF && (!lamp ||
+                (flash != ANDROID_FLASH_MODE_SINGLE && flash != ANDROID_FLASH_MODE_TORCH)))
+            return Status::ILLEGAL_ARGUMENT;
+    }
+    // AE flash modes override FLASH_MODE. Preview and precapture are
+    // metering only, so they cannot spend the single available pulse.
+    if (autoFlash || force) {
+        const auto intent = md.find(ANDROID_CONTROL_CAPTURE_INTENT);
+        if (intent.count && (intent.type != TYPE_BYTE || intent.count != 1))
+            return Status::ILLEGAL_ARGUMENT;
+        const bool still = intent.count &&
+                intent.data.u8[0] == ANDROID_CONTROL_CAPTURE_INTENT_STILL_CAPTURE;
+        const auto trigger = md.find(ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER);
+        if (trigger.count && (trigger.type != TYPE_BYTE || trigger.count != 1))
+            return Status::ILLEGAL_ARGUMENT;
+        const bool metering = trigger.count &&
+                trigger.data.u8[0] != ANDROID_CONTROL_AE_PRECAPTURE_TRIGGER_IDLE;
+        flash = still && !metering && (force || mDarkLimit)
+                ? ANDROID_FLASH_MODE_SINGLE : ANDROID_FLASH_MODE_OFF;
+    }
+    f21::CaptureLight light(lamp, flash != ANDROID_FLASH_MODE_OFF,
+                            flash == ANDROID_FLASH_MODE_TORCH);
+    const uint8_t unavailable = ANDROID_FLASH_STATE_UNAVAILABLE;
 
     size_t numOutputBufs = request.outputBuffers.size();
 
@@ -621,7 +659,9 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
     if (md.exists(ANDROID_CONTROL_AE_TARGET_FPS_RANGE))
         md.erase(ANDROID_CONTROL_AE_TARGET_FPS_RANGE);
     const uint8_t inactive = ANDROID_CONTROL_AE_STATE_INACTIVE;
-    if (md.update(ANDROID_SENSOR_FRAME_DURATION, &period, 1) ||
+    if (md.update(ANDROID_FLASH_MODE, &flash, 1) ||
+        md.update(ANDROID_FLASH_STATE, &unavailable, 1) ||
+        md.update(ANDROID_SENSOR_FRAME_DURATION, &period, 1) ||
         md.update(ANDROID_CONTROL_MODE, &control, 1) ||
         md.update(ANDROID_CONTROL_AE_MODE, &ae, 1) ||
         md.update(ANDROID_CONTROL_AE_STATE, &inactive, 1))
@@ -631,7 +671,10 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
 
     nsecs_t shutterTs = 0;
     f21::ae::State measured = f21::ae::State::Invalid;
-    auto frameIn = dequeueV4l2FrameLocked(&shutterTs, automatic, &measured);
+    auto flashState = md.find(ANDROID_FLASH_STATE);
+    if (flashState.count != 1 || flashState.type != TYPE_BYTE) return Status::INTERNAL_ERROR;
+    auto frameIn = dequeueV4l2FrameLocked(&shutterTs, automatic, &measured, light,
+                                          flashState.data.u8);
     if (frameIn == nullptr && !mCancelling.load()) {
         ALOGE("%s: V4L2 deque frame failed!", __FUNCTION__);
         return Status::INTERNAL_ERROR;
@@ -639,8 +682,14 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
 
     if (automatic && measured != f21::ae::State::Invalid) {
         // A limit can hold exposure constant without meeting the target.
-        state.data.u8[0] = measured == f21::ae::State::Settled
-                ? ANDROID_CONTROL_AE_STATE_CONVERGED : ANDROID_CONTROL_AE_STATE_SEARCHING;
+        if ((force || (autoFlash && mDarkLimit)) &&
+            (mDarkLimit || measured == f21::ae::State::Settled) &&
+            flashState.data.u8[0] == ANDROID_FLASH_STATE_READY) {
+            state.data.u8[0] = ANDROID_CONTROL_AE_STATE_FLASH_REQUIRED;
+        } else {
+            state.data.u8[0] = measured == f21::ae::State::Settled
+                    ? ANDROID_CONTROL_AE_STATE_CONVERGED : ANDROID_CONTROL_AE_STATE_SEARCHING;
+        }
     }
     if (rawSettings) mLatestReqSetting = rawSettings;
     halReq->frameNumber = request.frameNumber;
@@ -1108,6 +1157,7 @@ int ExternalCameraDeviceSession::configureV4l2StreamLocked(const SupportedV4L2Fo
     mAvailable.clear();
     mPendingIndex = -1;
     mFirstCapture = true;
+    mDarkLimit = false;
     mExposure = f21::ae::defaults(mCameraId == "0" ? f21::ae::rear : f21::ae::front);
     mV4L2BufferCount = req_buffers.count;
     for (uint32_t i = 0; i < req_buffers.count; i++) {
@@ -1151,7 +1201,8 @@ int ExternalCameraDeviceSession::configureV4l2StreamLocked(const SupportedV4L2Fo
 }
 
 std::unique_ptr<V4L2Frame> ExternalCameraDeviceSession::dequeueV4l2FrameLocked(
-        nsecs_t* shutterTs, bool automatic, f21::ae::State* aeState) {
+        nsecs_t* shutterTs, bool automatic, f21::ae::State* aeState,
+        f21::CaptureLight& light, uint8_t* flashState) {
     ATRACE_CALL();
     std::unique_ptr<V4L2Frame> ret = nullptr;
     if (!aeState) return nullptr;
@@ -1191,6 +1242,7 @@ std::unique_ptr<V4L2Frame> ExternalCameraDeviceSession::dequeueV4l2FrameLocked(
                 ALOGE("F21 exposure pair rejected");
                 return nullptr;
             }
+            if (!light.begin() || mCancelling.load()) return nullptr;
             mCaptureStart = systemTime(SYSTEM_TIME_MONOTONIC);
             if (TEMP_FAILURE_RETRY(ioctl(mV4l2Fd.get(), VIDIOC_QBUF, &input)) < 0)
                 return nullptr;
@@ -1222,6 +1274,18 @@ std::unique_ptr<V4L2Frame> ExternalCameraDeviceSession::dequeueV4l2FrameLocked(
             if (invalid || mCancelling.load()) return nullptr;
             continue;
         }
+        using Light = f21::CaptureLight::Result;
+        switch (light.finish()) {
+            case Light::Unavailable: *flashState = ANDROID_FLASH_STATE_UNAVAILABLE; break;
+            case Light::Ready: *flashState = ANDROID_FLASH_STATE_READY; break;
+            case Light::Charging: *flashState = ANDROID_FLASH_STATE_CHARGING; break;
+            case Light::Partial: *flashState = ANDROID_FLASH_STATE_PARTIAL; break;
+            case Light::Fired: *flashState = ANDROID_FLASH_STATE_FIRED; break;
+            case Light::Error:
+                mAvailable.push_back(buffer.index);
+                *shutterTs = 0;
+                return nullptr;
+        }
         ++mNumDequeuedV4l2Buffers;
         break;
     }
@@ -1235,9 +1299,19 @@ std::unique_ptr<V4L2Frame> ExternalCameraDeviceSession::dequeueV4l2FrameLocked(
         f21::ae::measure(mV4l2StreamingFmt.fourcc, data, bytes, mV4l2StreamingFmt.width,
                          mV4l2StreamingFmt.height, stats)) {
         const auto decision = f21::ae::decide(limits, desired, stats);
-        mExposure = decision.next;
+        // Do not feed a transient flash back into the ambient exposure loop.
+        if (*flashState != ANDROID_FLASH_STATE_FIRED &&
+            *flashState != ANDROID_FLASH_STATE_PARTIAL) {
+            // A dark first preview can already be below target even at
+            // maximum integration. Project the remaining exposure headroom.
+            mDarkLimit = f21::ae::needsFlash(limits, desired, stats);
+            mExposure = decision.next;
+        } else if (light.isContinuous() && *flashState == ANDROID_FLASH_STATE_FIRED) {
+            mExposure = decision.next;
+        }
         *aeState = decision.state;
     } else {
+        mDarkLimit = false;
         mExposure = f21::ae::defaults(limits);
     }
     return frame;
@@ -1355,6 +1429,7 @@ void ExternalCameraDeviceSession::closeImpl() {
         v4l2StreamOffLocked();
         ALOGV("%s: closing V4L2 camera FD %d", __FUNCTION__, mV4l2Fd.get());
         mV4l2Fd.reset();
+        mTorchLease.reset();
         mClosed = true;
     }
 }

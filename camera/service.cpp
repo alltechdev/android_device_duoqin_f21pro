@@ -22,6 +22,7 @@ namespace {
 using namespace ::aidl::android::hardware::camera::provider;
 using ::aidl::android::hardware::camera::common::CameraDeviceStatus;
 using ::aidl::android::hardware::camera::common::Status;
+using ::aidl::android::hardware::camera::common::TorchModeStatus;
 using ::aidl::android::hardware::camera::common::VendorTagSection;
 using ::aidl::android::hardware::camera::device::ICameraDevice;
 using ::android::hardware::camera::device::implementation::ExternalCameraDevice;
@@ -41,7 +42,47 @@ class F21Provider final : public BnCameraProvider {
     bool listed = false;
     std::mutex lock;
     std::shared_ptr<ICameraProviderCallback> callback;
+    const std::shared_ptr<f21::TorchUnit> torch =
+            f21::TorchSysfs().accessible() ? std::make_shared<f21::TorchUnit>() : nullptr;
+    std::thread dispatcher;
+
+    void dispatchTorch() {
+        const auto rear = f21::deviceName(f21::sensors[0]);
+        f21::TorchEvent event;
+        while (torch->controller.nextStatus(event)) {
+            std::shared_ptr<ICameraProviderCallback> cb;
+            {
+                std::lock_guard guard(lock);
+                if (!callback || !devices.count(rear) ||
+                    event.generation != torch->controller.generation()) continue;
+                cb = callback;
+            }
+            auto mode = TorchModeStatus::NOT_AVAILABLE;
+            if (event.status == f21::TorchStatus::AvailableOn) mode = TorchModeStatus::AVAILABLE_ON;
+            if (event.status == f21::TorchStatus::AvailableOff) mode = TorchModeStatus::AVAILABLE_OFF;
+            // Binder may synchronously reenter. Hold neither lock here.
+            if (!cb->torchModeStatusChange(rear, mode).isOk()) {
+                ALOGE("Rear torch callback failed");
+                std::lock_guard guard(lock);
+                // A rejected torch notification must not drop camera
+                // discovery callbacks or recursively trigger another OFF.
+                if (callback == cb) torch->controller.rejectOn(event);
+            }
+        }
+    }
+
   public:
+    F21Provider() {
+        if (torch) dispatcher = std::thread([this] { dispatchTorch(); });
+    }
+
+    ~F21Provider() override {
+        if (torch) {
+            torch->controller.disconnect();
+            dispatcher.join();
+        }
+    }
+
     // Identity is fixed for the lifetime of this service. The video minor
     // number is a path to open, never the Android camera ID.
     void discover() {
@@ -63,7 +104,7 @@ class F21Provider final : public BnCameraProvider {
             cfg.orientation = sensor->orientation;
             cfg.fpsLimits = {{{sensor->width, sensor->height}, 120.0}};
             cfg.maxJpegBufSize = 2 * sensor->width * sensor->height + 65536;
-            auto device = ndk::SharedRefBase::make<ExternalCameraDevice>(path, cfg);
+            auto device = ndk::SharedRefBase::make<ExternalCameraDevice>(path, cfg, torch);
             if (device->isInitFailed()) {
                 ALOGE("Initialization failed for %s at %s", sensor->card, path.c_str());
                 continue;
@@ -79,6 +120,7 @@ class F21Provider final : public BnCameraProvider {
             // CameraService can synchronously request the new interface here.
             if (notify && !notify->cameraDeviceStatusChange(id, CameraDeviceStatus::PRESENT).isOk())
                 ALOGE("Camera status callback failed for %s", id.c_str());
+            if (torch && id == f21::deviceName(f21::sensors[0])) torch->controller.resync();
             ALOGI("Discovered %s on %s as %s", sensor->card, path.c_str(), sensor->id);
         }
         closedir(dir);
@@ -113,6 +155,10 @@ class F21Provider final : public BnCameraProvider {
     ScopedAStatus setCallback(const std::shared_ptr<ICameraProviderCallback>& cb) override {
         if (!cb) return fromStatus(Status::ILLEGAL_ARGUMENT);
         std::lock_guard<std::mutex> guard(lock);
+        if (torch) {
+            if (callback && callback != cb) torch->controller.set("0", false);
+            torch->controller.resync();
+        }
         callback = cb;
         listed = false;
         return ScopedAStatus::ok();

@@ -84,3 +84,7 @@
 /dev/ttyC2    u:object_r:vendor_f21_agps_device:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.camera\.provider-service\.f21pro    u:object_r:hal_camera_default_exec:s0
 /(vendor|system/vendor)/bin/f21-bt-ready    u:object_r:vendor_f21_bt_ready_exec:s0
+
+# Label just the torch attributes, independent of the MFD probe order.
+/sys/devices/platform/11016000\.i2c/i2c-5/5-0034/mt6370-flashlight\.[0-9]+\.auto/leds/white:torch/brightness u:object_r:vendor_f21_sysfs_torch_level:s0
+/sys/devices/platform/11016000\.i2c/i2c-5/5-0034/mt6370-flashlight\.[0-9]+\.auto/leds/white:torch/(max_brightness|f21_state) u:object_r:vendor_f21_sysfs_torch_status:s0

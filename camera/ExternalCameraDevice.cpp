@@ -50,8 +50,9 @@ constexpr int OPEN_RETRY_SLEEP_US = 100'000;  // 100ms * MAX_RETRY = 0.5 seconds
 std::string ExternalCameraDevice::kDeviceVersion = "1.1";
 
 ExternalCameraDevice::ExternalCameraDevice(const std::string& devicePath,
-                                           const ExternalCameraConfig& config)
-    : mCameraId(config.sensorId), mDevicePath(devicePath), mCfg(config) {}
+                                           const ExternalCameraConfig& config,
+                                           std::shared_ptr<f21::TorchUnit> torch)
+    : mTorch(std::move(torch)), mCameraId(config.sensorId), mDevicePath(devicePath), mCfg(config) {}
 
 ExternalCameraDevice::~ExternalCameraDevice() {}
 
@@ -122,6 +123,17 @@ ndk::ScopedAStatus ExternalCameraDevice::open(
         return fromStatus(Status::CAMERA_IN_USE);
     }
 
+    // Both sensors share the receiver. Reserve before opening either
+    // device and unwind automatically on every initialization error.
+    std::unique_ptr<f21::CameraTorchLease> lease;
+    if (mTorch) {
+        lease = std::make_unique<f21::CameraTorchLease>();
+        lease->unit = mTorch;
+        auto result = mTorch->controller.reserve(lease->session);
+        if (result == f21::TorchResult::Busy) return fromStatus(Status::MAX_CAMERAS_IN_USE);
+        if (result != f21::TorchResult::Ok) return fromStatus(Status::INTERNAL_ERROR);
+    }
+
     int numAttempt = 0;
     unique_fd fd(::open(mDevicePath.c_str(), O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
     while (fd.get() < 0 && numAttempt < MAX_RETRY) {
@@ -153,6 +165,7 @@ ndk::ScopedAStatus ExternalCameraDevice::open(
         return fromStatus(Status::INTERNAL_ERROR);
     }
 
+    session->mTorchLease = std::move(lease);
     mSession = session;
     *_aidl_return = session;
     return fromStatus(Status::OK);
@@ -163,8 +176,15 @@ ndk::ScopedAStatus ExternalCameraDevice::openInjectionSession(
     return fromStatus(Status::OPERATION_NOT_SUPPORTED);
 }
 
-ndk::ScopedAStatus ExternalCameraDevice::setTorchMode(bool) {
-    return fromStatus(Status::OPERATION_NOT_SUPPORTED);
+ndk::ScopedAStatus ExternalCameraDevice::setTorchMode(bool on) {
+    if (!mTorch) return fromStatus(Status::OPERATION_NOT_SUPPORTED);
+    switch (mTorch->controller.set(mCameraId, on)) {
+        case f21::TorchResult::Ok: return fromStatus(Status::OK);
+        case f21::TorchResult::Unsupported: return fromStatus(Status::ILLEGAL_ARGUMENT);
+        case f21::TorchResult::Busy: return fromStatus(Status::CAMERA_IN_USE);
+        case f21::TorchResult::Error: return fromStatus(Status::INTERNAL_ERROR);
+    }
+    return fromStatus(Status::INTERNAL_ERROR);
 }
 
 ndk::ScopedAStatus ExternalCameraDevice::turnOnTorchWithStrengthLevel(int32_t) {
@@ -377,8 +397,11 @@ status_t ExternalCameraDevice::initDefaultCharsKeys(
     const uint8_t awbAvailableMode = ANDROID_CONTROL_AWB_MODE_OFF;
     UPDATE(ANDROID_CONTROL_AWB_AVAILABLE_MODES, &awbAvailableMode, 1);
 
-    const uint8_t aeAvailableModes[] = {ANDROID_CONTROL_AE_MODE_OFF, ANDROID_CONTROL_AE_MODE_ON};
-    UPDATE(ANDROID_CONTROL_AE_AVAILABLE_MODES, aeAvailableModes, ARRAY_SIZE(aeAvailableModes));
+    const uint8_t aeAvailableModes[] = {
+            ANDROID_CONTROL_AE_MODE_OFF, ANDROID_CONTROL_AE_MODE_ON,
+            ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH, ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH};
+    UPDATE(ANDROID_CONTROL_AE_AVAILABLE_MODES, aeAvailableModes,
+           mCameraId == "0" && mTorch ? ARRAY_SIZE(aeAvailableModes) : 2);
 
     const uint8_t availableFffect = ANDROID_CONTROL_EFFECT_MODE_OFF;
     UPDATE(ANDROID_CONTROL_AVAILABLE_EFFECTS, &availableFffect, 1);
@@ -392,7 +415,8 @@ status_t ExternalCameraDevice::initDefaultCharsKeys(
     UPDATE(ANDROID_EDGE_AVAILABLE_EDGE_MODES, &edgeMode, 1);
 
     // android.flash
-    const uint8_t flashInfo = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    const uint8_t flashInfo = mCameraId == "0" && mTorch
+            ? ANDROID_FLASH_INFO_AVAILABLE_TRUE : ANDROID_FLASH_INFO_AVAILABLE_FALSE;
     UPDATE(ANDROID_FLASH_INFO_AVAILABLE, &flashInfo, 1);
 
     // android.hotPixel
