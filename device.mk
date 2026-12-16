@@ -105,6 +105,7 @@ PRODUCT_PACKAGES += android.hardware.health-service.f21pro
 PRODUCT_PACKAGES += android.hardware.thermal-service.f21pro
 
 $(call inherit-product, device/duoqin/f21pro/audio/audio.mk)
+$(call inherit-product, frameworks/av/drm/mediadrm/plugins/clearkey/service.mk)
 
 PRODUCT_SOONG_NAMESPACES += hardware/lineage/interfaces/power-libperfmgr
 PRODUCT_PACKAGES += android.hardware.power-service.lineage-libperfmgr
