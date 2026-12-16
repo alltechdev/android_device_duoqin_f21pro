@@ -2,3 +2,7 @@
 type vendor_f21_audiohal_data_file, file_type, data_file_type;
 allow hal_audio_default vendor_f21_audiohal_data_file:dir create_dir_perms;
 allow hal_audio_default vendor_f21_audiohal_data_file:file create_file_perms;
+
+# The stock MediaTek audio shifter reads this property during playback.
+type vendor_f21_sysfs_audio_devinfo, fs_type, sysfs_type;
+allow hal_audio_default vendor_f21_sysfs_audio_devinfo:file { getattr open read };

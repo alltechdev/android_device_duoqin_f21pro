@@ -15,3 +15,5 @@ genfscon sysfs /devices/platform/18002000.consys/wlan_nvram u:object_r:vendor_f2
 # MT6761 TC0 channels, board thermistors, battery gauge and cooling states.
 genfscon sysfs /devices/platform/1100b000.thermal-sensor/hwmon u:object_r:sysfs_thermal:s0
 genfscon sysfs /devices/virtual/thermal u:object_r:sysfs_thermal:s0
+
+genfscon sysfs /firmware/devicetree/base/chosen/atag,devinfo u:object_r:vendor_f21_sysfs_audio_devinfo:s0
