@@ -104,6 +104,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += android.hardware.health-service.f21pro
 PRODUCT_PACKAGES += android.hardware.thermal-service.f21pro
 
+PRODUCT_PACKAGES += android.hardware.sensors-service.multihal sensors.f21pro
+PRODUCT_COPY_FILES += device/duoqin/f21pro/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.sensor.light.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.light.xml
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml
+
 $(call inherit-product, device/duoqin/f21pro/audio/audio.mk)
 $(call inherit-product, frameworks/av/drm/mediadrm/plugins/clearkey/service.mk)
 

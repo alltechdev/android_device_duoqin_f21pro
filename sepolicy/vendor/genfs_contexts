@@ -17,3 +17,4 @@ genfscon sysfs /devices/platform/1100b000.thermal-sensor/hwmon u:object_r:sysfs_
 genfscon sysfs /devices/virtual/thermal u:object_r:sysfs_thermal:s0
 
 genfscon sysfs /firmware/devicetree/base/chosen/atag,devinfo u:object_r:vendor_f21_sysfs_audio_devinfo:s0
+genfscon sysfs /devices/platform/10500000.scp/iio:device u:object_r:vendor_f21_sysfs_cm4_iio:s0

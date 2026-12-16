@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "sensors.f21pro",
+    vendor: true,
+    compile_multilib: "64",
+    defaults: ["android.hardware.sensors@2.X-multihal-defaults"],
+    srcs: ["Iio.cpp", "SubHal.cpp"],
+    shared_libs: ["android.hardware.sensors@2.0-ScopedWakelock"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

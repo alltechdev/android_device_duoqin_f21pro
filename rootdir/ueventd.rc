@@ -28,5 +28,14 @@
 
 /dev/stpgps 0660 gps gps
 
+# CM4 light and proximity. Device numbers depend on probe order.
+/dev/iio:device* 0400 system system
+/sys/devices/platform/10500000.scp/iio:device* buffer/enable 0600 system system
+/sys/devices/platform/10500000.scp/iio:device* buffer/length 0600 system system
+/sys/devices/platform/10500000.scp/iio:device* scan_elements/in_illuminance_en 0600 system system
+/sys/devices/platform/10500000.scp/iio:device* scan_elements/in_proximity0_en 0600 system system
+/sys/devices/platform/10500000.scp/iio:device* scan_elements/in_proximity1_en 0600 system system
+/sys/devices/platform/10500000.scp/iio:device* scan_elements/in_timestamp_en 0600 system system
+
 # V4L2 assigns video numbers at probe time. Match a trailing digit via fnmatch.
 /dev/video*[0-9] 0660 root camera
