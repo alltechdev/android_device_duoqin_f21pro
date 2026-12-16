@@ -3,4 +3,6 @@
 <resources>
     <!-- Back (2) and Menu (4). The F21 Pro has no volume rocker. -->
     <integer name="config_deviceHardwareKeys">6</integer>
+    <!-- Lineage Action.APP_SWITCH. A short press still sends Back. -->
+    <integer name="config_longPressOnBackBehavior">2</integer>
 </resources>
