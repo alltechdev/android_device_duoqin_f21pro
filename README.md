@@ -14,7 +14,9 @@ reconnection and data exchange while Wi-Fi was active. Classic Bluetooth
 audio and suspend remain under test.
 
 Aperture saves rear (2592 × 1944) and front (1600 × 1200) photos.
-Preview is slow. Video and flash are unsupported.
+Camera2 also supports 1280 × 720 preview and 2560 × 1920 rear JPEGs.
+Silent 720p clips recorded at about 2 fps. Preview is slow. Video with
+audio and flash remain unverified.
 See the [camera provider notes](camera/ORIGIN.md) for app compatibility.
 
 GNSS reports satellite status. A position fix remains unverified.

@@ -767,9 +767,11 @@ status_t ExternalCameraDevice::initOutputCharsKeysByFormat(
     // Publish scaler outputs separately. Only the sensor mode goes to S_FMT.
     for (auto size : f21::scaled) {
         const auto& src = mSupportedFormats.front();
-        if (!f21::canScale(src.width, src.height, size.width, size.height)) continue;
+        if (fourcc != V4L2_PIX_FMT_MJPEG || minFrameDurations.empty()) continue;
         for (size_t i = 0; i < halFormats.size(); ++i) {
             const auto format = halFormats[i];
+            if (!f21::canScale(src.width, src.height, size.width, size.height,
+                               format == HAL_PIXEL_FORMAT_BLOB)) continue;
             streamConfigurations.insert(streamConfigurations.end(),
                     {format, size.width, size.height, streamConfigTag});
             minFrameDurations.insert(minFrameDurations.end(),

@@ -1307,7 +1307,9 @@ bool ExternalCameraDeviceSession::isSupported(
     // in the futrue.
     for (const auto& v4l2Fmt : supportedFormats) {
         if ((width == v4l2Fmt.width && height == v4l2Fmt.height) ||
-            f21::canScale(v4l2Fmt.width, v4l2Fmt.height, width, height)) {
+            (fmt != PixelFormat::Y16 &&
+             f21::canScale(v4l2Fmt.width, v4l2Fmt.height, width, height,
+                           fmt == PixelFormat::BLOB))) {
             return true;
         }
     }
