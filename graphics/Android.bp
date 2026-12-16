@@ -26,3 +26,22 @@ cc_library_shared {
         "-Wl,--undefined=__aeabi_uldivmod",
     ],
 }
+
+// Keep the HIDL discovery name. The wrapper loads the renamed MTK implementation.
+cc_library_shared {
+    name: "android.hardware.graphics.mapper@4.0-impl-mediatek",
+    vendor: true,
+    relative_install_path: "hw",
+    compile_multilib: "both",
+    srcs: ["Mapper.cpp"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    shared_libs: [
+        "android.hardware.graphics.mapper@4.0",
+        "libcutils",
+        "libdl",
+        "libhidlbase",
+        "liblog",
+        "libsync",
+        "libutils",
+    ],
+}

@@ -61,7 +61,10 @@ PRODUCT_COPY_FILES += \
     external/wireless-regdb/regulatory.db.p7s:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/regulatory.db.p7s
 
 # Discover the KMS display independently of PowerVR probe order.
-PRODUCT_PACKAGES += android.hardware.composer.hwc3-service.drm libf21_ion
+PRODUCT_PACKAGES += \
+    android.hardware.composer.hwc3-service.drm \
+    android.hardware.graphics.mapper@4.0-impl-mediatek \
+    libf21_ion
 PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.egl=mtk \
     ro.hardware.gralloc=rogue \

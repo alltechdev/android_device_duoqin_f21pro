@@ -24,7 +24,7 @@
 /(vendor|system/vendor)/lib(64)?/hw/(gralloc\.rogue|vulkan\.mt6761)\.so    u:object_r:same_process_hal_file:s0
 /(vendor|system/vendor)/lib(64)?/egl/lib(EGL|GLESv1_CM|GLESv2)_mtk\.so    u:object_r:same_process_hal_file:s0
 /(vendor|system/vendor)/lib/libf21_aeabi\.so    u:object_r:same_process_hal_file:s0
-/(vendor|system/vendor)/lib(64)?/lib(IMGegl|PVRMtkutils|dpframework|drm|f21_ion|ged|glslcompiler|gpu_aux|gpud|gralloc_extra|gralloc_metadata|ion_mtk|ion_ulit|ladder|mpvr|pq_prot|srv_um|ufwriter|usc)\.so    u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib(64)?/lib(IMGegl|PVRMtkutils|dpframework|drm|f21_ion|f21_mtk_mapper|ged|glslcompiler|gpu_aux|gpud|gralloc_extra|gralloc_metadata|ion_mtk|ion_ulit|ladder|mpvr|pq_prot|srv_um|ufwriter|usc)\.so    u:object_r:same_process_hal_file:s0
 /(vendor|system/vendor)/lib(64)?/vendor\.mediatek\.hardware\.(gpu@1\.0|mms@1\.[0-5]|pq@2\.0)\.so    u:object_r:same_process_hal_file:s0
 
 /(vendor|system/vendor)/bin/hw/android\.hardware\.gatekeeper@1\.0-service\.software    u:object_r:hal_gatekeeper_default_exec:s0

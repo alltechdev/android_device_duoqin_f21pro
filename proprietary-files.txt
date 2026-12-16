@@ -7,7 +7,7 @@ vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek|356ab3362
 vendor/lib/egl/libEGL_mtk.so|4c0ad8d2fcc44e857bd05a5f7262c52ea821e22a
 vendor/lib/egl/libGLESv1_CM_mtk.so|85a3b3cb36b1b1893493a48bb4ec18de2325c16f|141016a9ea4cef8d66aa9e4617a8875f8e99de45
 vendor/lib/egl/libGLESv2_mtk.so|48536c6ed64d43ae6abe9b42ff3c7703e97f01fc|09061e668b57871a1d667e1035fcee3e72c1d52d
-vendor/lib/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so|abf2da6c7b53f7eb229a8b4879a7609cb91a178c|ecab1c5c325646435e02eff3516e8fe933e6d7e4
+vendor/lib/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so:vendor/lib/libf21_mtk_mapper.so;FIX_SONAME|abf2da6c7b53f7eb229a8b4879a7609cb91a178c|8a1dd4bda472e9442fbd8cb0f773a40d2153cb54
 vendor/lib/hw/gralloc.rogue.so|c7313b187c0ecd02e9aeeddaa22fde5f08a3b028|cb13813ccebd1c53a146928dd05605005cd98db4
 vendor/lib/hw/vulkan.mt6761.so|e60dd574ad554f0ca643f89dce6ee6d285860ad5|ce4436e5fcb6ae228042358c6b97ef071037a90c
 vendor/lib/libIMGegl.so|4406010d1a972ff9d8f9ae8787613bb5f8847d0d|856311fc773f0f8197afff62840736bdf9539bff
@@ -38,7 +38,7 @@ vendor/lib/vendor.mediatek.hardware.pq@2.0.so|0cb7e0ec063f3221578c2a906a7e0f4388
 vendor/lib64/egl/libEGL_mtk.so|93d3cc52d48d5c5d931deebf6f0a1f1dc0151d95
 vendor/lib64/egl/libGLESv1_CM_mtk.so|38b0f2b762436a07e71e04cc7bb05cb21c067691
 vendor/lib64/egl/libGLESv2_mtk.so|8cabf5b1cb6847648bc51da2baf44aa7c4ea28b9
-vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so|d2226022c22df42d6b345758adef3c06b65fec7f|74dbfbb461043344b22927d11f3da48501f588e2
+vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so:vendor/lib64/libf21_mtk_mapper.so;FIX_SONAME|d2226022c22df42d6b345758adef3c06b65fec7f|3e8d1ada31c7e8cb5ace47e0d331b8c964adbd3a
 vendor/lib64/hw/gralloc.rogue.so|3180e1865b05bf93a01bcba73f647947ebd414c5|e082beeed6f3a99d653048ae41bdb09e250cfa64
 vendor/lib64/hw/vulkan.mt6761.so|9f78268dd08c183e15f85fa5fcc78d6bfa140797|5118d1f6f3b34765ec5cb92a18e3fbb83031a8e9
 vendor/lib64/libIMGegl.so|ce7e0112c77a8d120206a47e58d656308e747f0e

@@ -51,10 +51,6 @@ fixups = {
     'vendor/bin/hw/mtkfusionrild': blob_fixup().add_needed('libutils.so'),
     ('vendor/lib/libsysenv.so', 'vendor/lib64/libsysenv.so', 'vendor/lib64/libnvram.so'):
         blob_fixup().add_needed('libf21_radio_compat.so'),
-    (
-        'vendor/lib/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so',
-        'vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-mediatek.so',
-    ): blob_fixup().fix_soname(),
     'vendor/lib/hw/vulkan.mt6761.so': vulkan_fixup(),
     'vendor/lib64/hw/vulkan.mt6761.so': vulkan_fixup(),
 }
