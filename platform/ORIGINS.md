@@ -1,0 +1,22 @@
+# Platform sources
+
+| Project | Base revision | F21 changes |
+| --- | --- | --- |
+| LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy and tests |
+| LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home and keypad navigation |
+| AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
+| AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
+| LineageOS external/wpa_supplicant_8 | 4d70ee052a9f65038a24ec7ea2f2bb3f92b17277 | Optional HT fallback for 2.4 GHz hotspots |
+
+Keep the [Android notices](NOTICE) and [hostapd license](COPYING.hostapd).
+The hostapd build file uses an extra .in suffix to avoid duplicate Soong modules.
+
+Credit goes to **Michal Brzozowski (miki151), DumberOS Trebuchet**, for
+the following work adapted to the Android 17 launcher.
+
+| Original work | F21 adaptation |
+| --- | --- |
+| [Compact default](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/4f6c32b96c8183895817e1929923462322a01302) and [clock layout](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/38a9ac96fcf4e27ffdec53a13fcc2d065151ea55) | Use a 4 × 4 F21 profile with four dock slots. Respect later grid choices. Prefer TT9 and fall back to system keyboard settings. Hide labels and the feed by default while retaining user choices. |
+| [Home dialing](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/98bf692cc77104eb87b4ad1802288817a67de217) and [drawer navigation](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/106e8d968642cd89320f0a7b9f9344cc95d6fe3b) | Open the dialer with the first digit, star or hash. Move between the dock and drawer with Down and Up. |
+| [Widget activation](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/b6d5c59adba93e65b2875e684ee5b826fb762571) and [discovery bounce](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/bf153f0fd0b370ea610ba6ea717f794028bb6f3f) | Accept Center and numpad Enter on widgets. Skip the drawer hint on the compact grid. |
+| [Recents focus](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/d94feccd53fe90842b03d321eb291864a61f1a61) and [Up to dismiss](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/2937e3972857864d024e0dbf3922a2041f158d9e) | Focus the visible task in keypad mode. Dismiss only a focused card on the initial Up press. |
