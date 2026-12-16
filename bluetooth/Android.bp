@@ -4,3 +4,11 @@ vintf_fragment {
     src: "f21-bluetooth-hci.xml",
     vendor: true,
 }
+
+cc_binary {
+    name: "f21-bt-ready",
+    vendor: true,
+    srcs: ["ready.c"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

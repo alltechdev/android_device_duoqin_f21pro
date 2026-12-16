@@ -39,7 +39,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += stock-gsl3680.records-le.bin stock-gsl3680.config-le.bin
 
 # Android uses the kernel HCI user channel for the MT6761 STP controller.
-PRODUCT_PACKAGES += android.hardware.bluetooth-service.default
+PRODUCT_PACKAGES += android.hardware.bluetooth-service.default f21-bt-ready
 PRODUCT_VENDOR_PROPERTIES += \
     bluetooth.profile.a2dp.source.enabled=true \
     bluetooth.profile.avrcp.target.enabled=true \

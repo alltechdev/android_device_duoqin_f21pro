@@ -91,3 +91,4 @@ vendor.ril.special.ecclist1    u:object_r:vendor_f21_ims_input_prop:s0 exact str
 persist.vendor.connsys.chipid    u:object_r:vendor_f21_connsys_chip_prop:s0 exact string
 vendor.gps.clock.type    u:object_r:vendor_f21_gps_prop:s0 exact string
 vendor.gps.gps.version    u:object_r:vendor_f21_gps_prop:s0 exact string
+vendor.connsys.driver.ready    u:object_r:vendor_f21_connsys_ready_prop:s0 exact enum yes

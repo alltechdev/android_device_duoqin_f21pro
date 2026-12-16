@@ -83,3 +83,4 @@
 /dev/socket/agpsd[23]?    u:object_r:vendor_f21_agpsd_socket:s0
 /dev/ttyC2    u:object_r:vendor_f21_agps_device:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.camera\.provider-service\.f21pro    u:object_r:hal_camera_default_exec:s0
+/(vendor|system/vendor)/bin/f21-bt-ready    u:object_r:vendor_f21_bt_ready_exec:s0
