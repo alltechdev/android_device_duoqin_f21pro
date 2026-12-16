@@ -9,6 +9,8 @@
     <integer name="config_overrideHasPermanentMenuKey">2</integer>
     <!-- The keypad has Back but no dedicated Home or Recents key. -->
     <bool name="config_showNavigationBar">true</bool>
+    <!-- The red End key is POWER. A short press returns to Home, then sleeps. -->
+    <integer name="config_shortPressOnPowerBehavior">10</integer>
     <bool name="config_allowAllRotations">true</bool>
 
     <!-- F21 Pro USA Android 11, MediaTek FrameworkResOverlay. -->
