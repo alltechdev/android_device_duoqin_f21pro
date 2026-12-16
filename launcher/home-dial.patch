@@ -1,0 +1,48 @@
+diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
+index 9d3341aa308553b5165417c9c26c497fd9fac67d..546e676b5e8aa33c23ecbec3fba4ed0e7b472bbf 100644
+--- a/src/com/android/launcher3/Launcher.java
++++ b/src/com/android/launcher3/Launcher.java
+@@ -1893,6 +1893,31 @@ public class Launcher extends StatefulActivity<LauncherState>
+         return false;
+     }
+
++    // F21 keypad navigation adapted from Michal Brzozowski's DumberOS Trebuchet.
++    private boolean dialFromWorkspace(int keyCode, KeyEvent event) {
++        if ((keyCode < KeyEvent.KEYCODE_0 || keyCode > KeyEvent.KEYCODE_9)
++                && keyCode != KeyEvent.KEYCODE_STAR && keyCode != KeyEvent.KEYCODE_POUND) {
++            return false;
++        }
++        // Returning Home can leave a same-state animation and its invisible listener.
++        // Keep dispatch to focused children first and respect every other open view.
++        View focus = getCurrentFocus();
++        if (!mStateManager.isInStableState(NORMAL)
++                || (focus != null && focus.onCheckIsTextEditor())
++                || AbstractFloatingView.getTopOpenViewWithType(this,
++                        AbstractFloatingView.TYPE_ALL & ~AbstractFloatingView.TYPE_LISTENER) != null) {
++            return false;
++        }
++        if (event.getRepeatCount() == 0) {
++            String digit = keyCode == KeyEvent.KEYCODE_STAR ? "*"
++                    : keyCode == KeyEvent.KEYCODE_POUND ? "#"
++                    : Integer.toString(keyCode - KeyEvent.KEYCODE_0);
++            startActivitySafely(null, new Intent(Intent.ACTION_DIAL,
++                    android.net.Uri.fromParts("tel", digit, null)), null);
++        }
++        return true;
++    }
++
+     @Override
+     public boolean dispatchKeyEvent(KeyEvent event) {
+         TestLogging.recordKeyEvent(TestProtocol.SEQUENCE_MAIN, "Key event", event);
+@@ -2401,6 +2426,11 @@ public class Launcher extends StatefulActivity<LauncherState>
+      */
+     @Override
+     public boolean onKeyDown(int keyCode, KeyEvent event) {
++        if (event.hasNoModifiers() && !mDragController.isDragging()) {
++            if (dialFromWorkspace(keyCode, event)) {
++                return true;
++            }
++        }
+         Boolean result = mKeyboardShortcutsDelegate.onKeyDown(keyCode, event);
+         return result != null ? result : super.onKeyDown(keyCode, event);
+     }

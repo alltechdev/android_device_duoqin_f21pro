@@ -33,11 +33,19 @@ profile on this device.
 
 ```sh
 git -C external/drm_hwcomposer apply "$PWD/device/duoqin/f21pro/graphics/drm_hwcomposer.patch"
+git -C packages/apps/Launcher3 apply "$PWD/device/duoqin/f21pro/launcher/home-dial.patch"
 git -C packages/apps/CarrierConfig apply "$PWD/device/duoqin/f21pro/radio/f21-carrier.patch"
 (cd device/duoqin/f21pro && ./extract-files.py /path/to/dump)
 source build/envsetup.sh
 lunch lineage_f21pro-cp2a-userdebug
 ```
+
+## Keypad
+
+On Home, press a digit, star or hash to open Dialer with that key entered.
+The [Launcher3 patch](launcher/home-dial.patch) targets
+[LineageOS Launcher3](https://github.com/LineageOS/android_packages_apps_Launcher3/tree/cdbaf5ab58de2cd776730e69ce782831026eaf3d)
+and adapts [Michal Brzozowski’s DumberOS work](https://github.com/DumberOS/android_packages_apps_Trebuchet/commit/98bf692cc77104eb87b4ad1802288817a67de217).
 
 ## Board details
 
