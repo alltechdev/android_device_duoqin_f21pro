@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+service vendor.camera-provider-f21 /vendor/bin/hw/android.hardware.camera.provider-service.f21pro
+    interface aidl android.hardware.camera.provider.ICameraProvider/internal/0
+    class hal
+    user cameraserver
+    group camera graphics
+    task_profiles CameraServiceCapacity MaxPerformance

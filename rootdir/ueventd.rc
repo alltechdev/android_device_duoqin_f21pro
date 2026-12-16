@@ -27,3 +27,6 @@
 /dev/ccci_imsm 0660 radio radio
 
 /dev/stpgps 0660 gps gps
+
+# V4L2 assigns video numbers at probe time. Match a trailing digit via fnmatch.
+/dev/video*[0-9] 0660 root camera

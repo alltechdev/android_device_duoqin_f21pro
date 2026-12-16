@@ -1,0 +1,2 @@
+# Import preview buffers using the platform graphics mapper.
+hal_client_domain(hal_camera_default, hal_graphics_allocator)

@@ -12,6 +12,10 @@ passed file transfers in both directions. Bluetooth LE passed discovery,
 reconnection and data exchange while Wi-Fi was active. Classic Bluetooth
 audio and suspend remain under test.
 
+Aperture saves rear (2592 × 1944) and front (1600 × 1200) photos.
+Preview is slow. Video and flash are unsupported.
+See the [camera provider notes](camera/ORIGIN.md) for app compatibility.
+
 GNSS reports satellite status. A position fix remains unverified.
 
 ## Build inputs
