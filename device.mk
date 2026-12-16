@@ -67,6 +67,11 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.vulkan=mt6761
 PRODUCT_COPY_FILES += device/duoqin/f21pro/graphics/f21-allocator.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/f21-allocator.rc
 
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.vulkan.level-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level-0.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version-1_1.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute-0.xml
+
 # Fixed rear and front cameras. Do not advertise autofocus or flash.
 PRODUCT_PACKAGES += android.hardware.camera.provider-service.f21pro
 PRODUCT_COPY_FILES += \
