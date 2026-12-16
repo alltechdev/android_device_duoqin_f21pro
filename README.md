@@ -8,7 +8,8 @@ phone. LTE registration remains intermittent. Two-way audio, incoming
 calls and message delivery still need verification.
 
 The phone joined open and WPA2 Personal networks on 2.4 GHz. WPA2
-passed file transfers in both directions. Bluetooth LE passed discovery,
+passed file transfers in both directions. A 2.4 GHz WPA2 local-only hotspot
+also passed transfers in both directions. Bluetooth LE passed discovery,
 reconnection and data exchange while Wi-Fi was active. Classic Bluetooth
 audio and suspend remain under test.
 
@@ -30,13 +31,14 @@ GNSS reports satellite status. A position fix remains unverified.
 - Build the [IMS app](radio/ims/) from the same firmware before running Soong.
 - Build [Traditional T9 Lite](tt9/) with `python3 device/duoqin/f21pro/tt9/build.py` before running Soong.
 
-From the workspace root, apply the [DRM composer patch](graphics/drm_hwcomposer.patch)
-and [carrier patch](radio/f21-carrier.patch) once. The latter restores
+Apply the patches below once from the workspace root. The [hostapd patch](wifi/hostapd-legacy-11g.patch)
+allows 802.11g when the radio lacks HT support. The [carrier patch](radio/f21-carrier.patch) restores
 the F21 USA 6.1.3 VoLTE provisioning default for the Verizon fallback
 profile on this device.
 
 ```sh
 git -C external/drm_hwcomposer apply "$PWD/device/duoqin/f21pro/graphics/drm_hwcomposer.patch"
+git -C external/wpa_supplicant_8 apply "$PWD/device/duoqin/f21pro/wifi/hostapd-legacy-11g.patch"
 git -C packages/apps/Launcher3 apply "$PWD/device/duoqin/f21pro/launcher/home-dial.patch"
 git -C packages/apps/CarrierConfig apply "$PWD/device/duoqin/f21pro/radio/f21-carrier.patch"
 (cd device/duoqin/f21pro && ./extract-files.py /path/to/dump)

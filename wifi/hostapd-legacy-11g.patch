@@ -1,0 +1,70 @@
+F21 Pro: Allow optional HT to fall back to 802.11g on legacy radios.
+Author: alltechdev
+Base: external/wpa_supplicant_8 at 4d70ee052a9f65038a24ec7ea2f2bb3f92b17277
+
+diff --git a/hostapd/Android.bp b/hostapd/Android.bp
+index 98fea7d..765cc20 100644
+--- a/hostapd/Android.bp
++++ b/hostapd/Android.bp
+@@ -686,2 +686,6 @@ hostapd_cc_binary {
+     name: "hostapd",
++    cflags: select(soong_config_variable("wpa_supplicant_8", "hostapd_legacy_11g_fallback"), {
++        true: ["-DCONFIG_HOSTAPD_LEGACY_11G_FALLBACK"],
++        default: [],
++    }),
+     proprietary: true,
+diff --git a/src/ap/hw_features.c b/src/ap/hw_features.c
+index fcbfb86..14c279c 100644
+--- a/src/ap/hw_features.c
++++ b/src/ap/hw_features.c
+@@ -744,2 +744,38 @@ static int ieee80211ax_supported_he_capab(struct hostapd_iface *iface)
+
++#ifdef CONFIG_HOSTAPD_LEGACY_11G_FALLBACK
++/* Android requests 11n even on a legacy-only radio. Only drop the
++ * optional request for a 2.4 GHz mode with known, empty HT data.
++ * Keep explicit requirements and wider channel requests intact.
++ */
++static bool hostapd_try_legacy_11g(struct hostapd_iface *iface)
++{
++	const struct hostapd_hw_modes *mode = iface->current_mode;
++	struct hostapd_config *conf = iface->conf;
++	static const u8 empty_mcs[16];
++
++	if (!mode || mode->mode != HOSTAPD_MODE_IEEE80211G ||
++	    !(mode->flags & HOSTAPD_MODE_FLAG_HT_INFO_KNOWN) ||
++	    mode->ht_capab || mode->a_mpdu_params ||
++	    os_memcmp(mode->mcs_set, empty_mcs, sizeof(empty_mcs)) ||
++	    !conf->ieee80211n || conf->require_ht || conf->require_vht ||
++	    conf->ieee80211ac || conf->ieee80211ax || conf->ieee80211be ||
++	    conf->ht_capab != HT_CAP_INFO_SMPS_DISABLED ||
++	    conf->secondary_channel ||
++	    hostapd_get_oper_chwidth(conf) != CONF_OPER_CHWIDTH_USE_HT)
++		return false;
++
++#ifdef CONFIG_IEEE80211AX
++	if (conf->require_he)
++		return false;
++#endif
++#ifdef CONFIG_IEEE80211BE
++	if (conf->require_eht)
++		return false;
++#endif
++	conf->ieee80211n = 0;
++	return true;
++}
++#endif /* CONFIG_HOSTAPD_LEGACY_11G_FALLBACK */
++
++
+ int hostapd_check_ht_capab(struct hostapd_iface *iface)
+@@ -752,2 +788,8 @@ int hostapd_check_ht_capab(struct hostapd_iface *iface)
+-		return 0;
++		return 0;
++#ifdef CONFIG_HOSTAPD_LEGACY_11G_FALLBACK
++	if (hostapd_try_legacy_11g(iface)) {
++		wpa_printf(MSG_INFO, "Use 802.11g on a radio without HT");
++		return 0;
++	}
++#endif /* CONFIG_HOSTAPD_LEGACY_11G_FALLBACK */
+
+--
+alltechdev

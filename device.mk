@@ -51,6 +51,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += F21TraditionalT9
 
 PRODUCT_PACKAGES += F21WifiOverlay f21-wifi-nvram wpa_supplicant f21-wpa_supplicant.conf
+PRODUCT_PACKAGES += hostapd
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml
 

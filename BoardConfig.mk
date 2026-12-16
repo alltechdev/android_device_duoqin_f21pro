@@ -100,5 +100,7 @@ include device/duoqin/f21pro/audio/BoardConfigAudio.mk
 
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 
+BOARD_HOSTAPD_DRIVER := NL80211
+$(call soong_config_set_bool,wpa_supplicant_8,hostapd_legacy_11g_fallback,true)
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
