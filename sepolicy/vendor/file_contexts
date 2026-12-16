@@ -69,6 +69,7 @@
 /dev/ccci_imsa    u:object_r:vendor_f21_ccci_imsa_device:s0
 /dev/ccci_imsc    u:object_r:vendor_f21_ccci_imsc_device:s0
 /(vendor|system/vendor)/bin/f21-wifi-nvram    u:object_r:vendor_f21_wifi_nvram_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.health-service\.f21pro     u:object_r:hal_health_default_exec:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.thermal-service\.f21pro    u:object_r:hal_thermal_default_exec:s0
 
 /dev/stpgps    u:object_r:gnss_device:s0

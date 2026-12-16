@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Keep the AOSP Health service identities and charger-mode permissions.
+service vendor.health-default /vendor/bin/hw/android.hardware.health-service.f21pro
+    class hal
+    interface aidl android.hardware.health.IHealth/default
+    user system
+    group system
+    capabilities WAKE_ALARM BLOCK_SUSPEND
+    file /dev/kmsg w
+
+service vendor.charger /vendor/bin/hw/android.hardware.health-service.f21pro --charger
+    class charger
+    user system
+    group system wakelock input
+    seclabel u:r:charger_vendor:s0
+    capabilities SYS_BOOT
+    file /dev/kmsg w
+    file /sys/fs/pstore/console-ramoops-0 r
+    file /sys/fs/pstore/console-ramoops r
+    file /proc/last_kmsg r

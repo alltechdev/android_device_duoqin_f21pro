@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_binary {
+    name: "android.hardware.health-service.f21pro",
+    defaults: ["libhealth_aidl_impl_user"],
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: ["service.cpp"],
+    static_libs: ["libhealth_aidl_impl"],
+    init_rc: ["health-f21pro.rc"],
+    vintf_fragments: ["health-f21pro.xml"],
+    overrides: [
+        "charger",
+        "android.hardware.health-service.example",
+    ],
+}
