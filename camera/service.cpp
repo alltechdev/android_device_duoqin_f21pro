@@ -17,6 +17,7 @@
 #include <unistd.h>
 #include <sys/inotify.h>
 #include <set>
+#include <signal.h>
 
 namespace {
 using namespace ::aidl::android::hardware::camera::provider;
@@ -202,6 +203,11 @@ class F21Provider final : public BnCameraProvider {
 }  // namespace
 
 int main() {
+    // A timed-out dumpsys can close its read end while a Binder dump is writing.
+    if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
+        ALOGE("Cannot ignore SIGPIPE: %s", strerror(errno));
+        return 1;
+    }
     ABinderProcess_setThreadPoolMaxThreadCount(6);
     // Subscribe before enumeration so a node created during startup cannot be lost.
     android::base::unique_fd events(inotify_init1(IN_CLOEXEC));
