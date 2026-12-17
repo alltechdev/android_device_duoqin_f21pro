@@ -61,4 +61,6 @@
         <item>255</item>
         <item>255</item>
     </integer-array>
+    <!-- The Power HAL controls the GSL wake IRQ while the panel is dark. -->
+    <bool name="config_supportDoubleTapWake">true</bool>
 </resources>

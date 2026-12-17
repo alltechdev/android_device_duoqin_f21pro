@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+type vendor_f21_sysfs_touch_wake, fs_type, sysfs_type;
+allow hal_power_default vendor_f21_sysfs_touch_wake:file { open write };

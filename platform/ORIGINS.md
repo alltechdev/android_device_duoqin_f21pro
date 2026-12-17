@@ -2,7 +2,7 @@
 
 | Project | Base revision | F21 changes |
 | --- | --- | --- |
-| LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy and tests |
+| LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy, tests and hidden wake setting migration |
 | LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home and keypad navigation |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
