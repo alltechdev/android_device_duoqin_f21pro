@@ -11,6 +11,7 @@
 /(vendor|system/vendor)/bin/hw/android\.hardware\.ir-service\.f21pro    u:object_r:hal_ir_default_exec:s0
 
 /(vendor|system/vendor)/firmware/rgx\.(fw|sh)    u:object_r:vendor_f21_gpu_firmware_file:s0
+/(vendor|system/vendor)/firmware/aw87xxx_acf_aw873(59|91)\.bin    u:object_r:vendor_f21_amp_firmware_file:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.vibrator-service\.f21pro    u:object_r:hal_vibrator_default_exec:s0
 
 /dev/pvr_sync    u:object_r:gpu_device:s0

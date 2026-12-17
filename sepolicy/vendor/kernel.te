@@ -9,3 +9,8 @@ allow kernel vendor_f21_gpu_firmware_file:system firmware_load;
 type vendor_f21_conn_firmware_file, vendor_file_type, file_type;
 allow kernel vendor_f21_conn_firmware_file:file r_file_perms;
 allow kernel vendor_f21_conn_firmware_file:system firmware_load;
+
+# AW87359 and AW87391 profile tables requested by the speaker driver.
+type vendor_f21_amp_firmware_file, vendor_file_type, file_type;
+allow kernel vendor_f21_amp_firmware_file:file { getattr open read };
+allow kernel vendor_f21_amp_firmware_file:system firmware_load;
