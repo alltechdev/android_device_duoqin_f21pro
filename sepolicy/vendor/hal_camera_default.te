@@ -7,3 +7,6 @@ type vendor_f21_sysfs_torch_status, fs_type, sysfs_type;
 allow hal_camera_default vendor_f21_sysfs_torch_level:file { open read write };
 allow hal_camera_default vendor_f21_sysfs_torch_status:file { open read };
 allow hal_camera_default sysfs_leds:dir search;
+
+# Pass camera preview buffer fences to the hardware composer.
+allow hal_graphics_composer_default hal_camera_default:fd use;
