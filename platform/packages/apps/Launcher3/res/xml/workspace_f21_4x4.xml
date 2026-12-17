@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<favorites xmlns:launcher="http://schemas.android.com/apk/res-auto/com.android.launcher3">
+    <!-- Keep the four dock positions and both pages shared with the 4x5 layout. -->
+    <include launcher:workspace="@xml/default_workspace_4x5" />
+
+    <!-- First page, immediately above Messaging. Leave IME selection to the user. -->
+    <resolve launcher:screen="0" launcher:x="1" launcher:y="3">
+        <favorite
+            launcher:packageName="io.github.sspanak.tt9"
+            launcher:className="io.github.sspanak.tt9.preferences.PreferencesActivity" />
+        <favorite launcher:uri="#Intent;action=android.settings.INPUT_METHOD_SETTINGS;package=com.android.settings;end" />
+    </resolve>
+</favorites>

@@ -103,7 +103,7 @@
         launcher:numExtendedHotseatIcons="6"
         launcher:dbFile="launcher_4_by_4.db"
         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
-        launcher:defaultLayoutId="@xml/default_workspace_4x5"
+        launcher:defaultLayoutId="@xml/workspace_f21_4x4"
         launcher:deviceCategory="phone|multi_display" >
 
         <display-option

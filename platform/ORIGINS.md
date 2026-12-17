@@ -3,7 +3,7 @@
 | Project | Base revision | F21 changes |
 | --- | --- | --- |
 | LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy, tests, tap wake migration and Power HAL reconnect |
-| LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home and keypad navigation |
+| LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home, keypad navigation and TT9 setup on a fresh 4×4 layout |
 | LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
