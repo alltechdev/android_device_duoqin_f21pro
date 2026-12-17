@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+
+     F21 Pro portrait adaptation. Keep the full preview behind the controls.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#FFFFD166" android:state_enabled="true" android:state_focused="true" />
+    <item android:color="#FFE8E8E8" android:state_enabled="true" />
+    <item android:color="@android:color/white" android:state_enabled="false" />
+</selector>
