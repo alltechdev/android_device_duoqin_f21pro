@@ -92,3 +92,4 @@ persist.vendor.connsys.chipid    u:object_r:vendor_f21_connsys_chip_prop:s0 exac
 vendor.gps.clock.type    u:object_r:vendor_f21_gps_prop:s0 exact string
 vendor.gps.gps.version    u:object_r:vendor_f21_gps_prop:s0 exact string
 vendor.connsys.driver.ready    u:object_r:vendor_f21_connsys_ready_prop:s0 exact enum yes
+vendor.audiohal.speech.shm_init    u:object_r:vendor_f21_speech_shm_prop:s0 exact bool

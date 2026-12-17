@@ -35,6 +35,8 @@
 /(vendor|system/vendor)/firmware/(WMT_SOC|BT_FW)\.cfg    u:object_r:vendor_f21_conn_firmware_file:s0
 
 /(vendor|system/vendor)/bin/ccci_fsd    u:object_r:vendor_f21_ccci_fsd_exec:s0
+/dev/ccci_aud    u:object_r:vendor_f21_ccci_aud_device:s0
+/dev/ccci_raw_audio    u:object_r:vendor_f21_ccci_raw_audio_device:s0
 /dev/ccci_fs    u:object_r:vendor_f21_ccci_fs_device:s0
 /dev/ccci_md[1x]_sta    u:object_r:vendor_f21_ccci_status_device:s0
 /data/vendor/mdlpm(/.*)?    u:object_r:vendor_f21_md_data_file:s0

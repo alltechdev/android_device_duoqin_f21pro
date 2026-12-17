@@ -6,3 +6,16 @@ allow hal_audio_default vendor_f21_audiohal_data_file:file create_file_perms;
 # The stock MediaTek audio shifter reads this property during playback.
 type vendor_f21_sysfs_audio_devinfo, fs_type, sysfs_type;
 allow hal_audio_default vendor_f21_sysfs_audio_devinfo:file { getattr open read };
+
+# F21 USA 6.1.3 speech ABI. Keep the MD state query on the message
+# port and allow only the audio buffer's base and size on the mapped port.
+type vendor_f21_ccci_aud_device, dev_type;
+type vendor_f21_ccci_raw_audio_device, dev_type;
+allow hal_audio_default vendor_f21_ccci_aud_device:chr_file { open read write ioctl };
+allowxperm hal_audio_default vendor_f21_ccci_aud_device:chr_file ioctl 0x4301;
+allow hal_audio_default vendor_f21_ccci_raw_audio_device:chr_file { open read write map ioctl };
+allowxperm hal_audio_default vendor_f21_ccci_raw_audio_device:chr_file ioctl { 0x4330 0x4331 };
+
+# The F21 HAL falls back to this per-boot flag without Speech_SHM_Init.
+vendor_internal_prop(vendor_f21_speech_shm_prop)
+set_prop(hal_audio_default, vendor_f21_speech_shm_prop)
