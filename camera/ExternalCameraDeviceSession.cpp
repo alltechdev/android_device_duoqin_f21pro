@@ -81,6 +81,14 @@ using ::aidl::android::hardware::camera::device::StreamType;
 using ::aidl::android::hardware::graphics::common::Dataspace;
 using ::android::hardware::camera::common::V1_0::helper::ExifUtils;
 
+// Transfer the mapper release fence, or an unconsumed acquire fence on error.
+// The AIDL scoped descriptor owns it until the callback has returned.
+static void transferReleaseFence(HalStreamBuffer& source, StreamBuffer& output) {
+    if (source.acquireFence < 0) return;
+    output.releaseFence.fds.emplace_back(source.acquireFence);
+    source.acquireFence = -1;
+}
+
 // Static instances
 const int ExternalCameraDeviceSession::kMaxProcessedStream;
 const int ExternalCameraDeviceSession::kMaxStallStream;
@@ -447,6 +455,7 @@ ScopedAStatus ExternalCameraDeviceSession::flush() {
     ++mCancelling;
     Mutex::Autolock _il(mInterfaceLock);
     --mCancelling;
+    mPreviousPeriod.reset();
     Status status = initStatus();
     if (status != Status::OK) {
         return fromStatus(status);
@@ -628,7 +637,15 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
     }
 
     const auto& rate = mV4l2StreamingFmt.frameRates.front();
-    const int64_t period = f21::durationNs(rate.durationNumerator, rate.durationDenominator);
+    const auto bounds = f21::frameDurations(mCameraId,
+            f21::durationNs(rate.durationNumerator, rate.durationDenominator));
+    int64_t requested = bounds.minimum;
+    if (md.exists(ANDROID_SENSOR_FRAME_DURATION)) {
+        const auto value = md.find(ANDROID_SENSOR_FRAME_DURATION);
+        if (value.type != TYPE_INT64 || value.count != 1) return Status::ILLEGAL_ARGUMENT;
+        requested = value.data.i64[0];
+    }
+    const int64_t period = bounds.target(automatic, requested);
     // Allocate all result entries before taking ownership of a V4L2 buffer.
     if (md.exists(ANDROID_CONTROL_AE_TARGET_FPS_RANGE))
         md.erase(ANDROID_CONTROL_AE_TARGET_FPS_RANGE);
@@ -647,8 +664,26 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
     f21::ae::State measured = f21::ae::State::Invalid;
     auto flashState = md.find(ANDROID_FLASH_STATE);
     if (flashState.count != 1 || flashState.type != TYPE_BYTE) return Status::INTERNAL_ERROR;
-    auto frameIn = dequeueV4l2FrameLocked(&shutterTs, automatic, &measured, light,
-                                          flashState.data.u8);
+    auto previous = std::move(mPreviousPeriod);
+    // A continuous torch can outlive its capture. End it before pacing an
+    // OFF or SINGLE request. A new flash can only start at the next QBUF.
+    if (previous && previous->pacedTorch && !light.isContinuous() &&
+        (!lamp || lamp->finish(false) == f21::TorchState::Fault)) {
+        previous->complete(0);
+        return Status::INTERNAL_ERROR;
+    }
+    std::unique_ptr<V4L2Frame> frameIn;
+    if (!previous || previous->begin(mCancelling, [] { return systemTime(SYSTEM_TIME_MONOTONIC); }))
+        frameIn = dequeueV4l2FrameLocked(&shutterTs, automatic, &measured, light,
+                                         flashState.data.u8);
+    if (previous) previous->complete(frameIn ? shutterTs : 0);
+    if (frameIn && bounds.minimum < bounds.maximum) {
+        const bool retainedTorch = light.isContinuous() &&
+                                   flashState.data.u8[0] == ANDROID_FLASH_STATE_FIRED;
+        halReq->period = std::make_shared<f21::FramePeriod>(
+                bounds, mCaptureStart, shutterTs, period, retainedTorch);
+        mPreviousPeriod = halReq->period;
+    }
     if (frameIn == nullptr && !mCancelling.load()) {
         ALOGE("%s: V4L2 deque frame failed!", __FUNCTION__);
         return Status::INTERNAL_ERROR;
@@ -680,7 +715,7 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
         halBuf.format = stream.format;
         halBuf.usage = stream.usage;
         halBuf.bufPtr = nullptr;  // threadloop will request buffer from cameraservice
-        halBuf.acquireFence = 0;  // threadloop will request fence from cameraservice
+        halBuf.acquireFence = -1;  // no fence until the buffer manager supplies one
         halBuf.fenceTimeout = false;
     }
     {
@@ -787,7 +822,7 @@ Status ExternalCameraDeviceSession::switchToOffline(
         msgs->push_back(shutter);
 
         std::vector<HalStreamBuffer> offlineBuffers;
-        for (const auto& buffer : halReq->buffers) {
+        for (auto& buffer : halReq->buffers) {
             bool dropBuffer = true;
             for (auto offlineStreamId : offlineStreams) {
                 if (buffer.streamId == offlineStreamId) {
@@ -818,12 +853,7 @@ Status ExternalCameraDeviceSession::switchToOffline(
                 outputBuffer.streamId = buffer.streamId;
                 outputBuffer.bufferId = buffer.bufferId;
                 outputBuffer.status = BufferStatus::ERROR;
-                if (buffer.acquireFence >= 0) {
-                    native_handle_t* handle = native_handle_create(/*numFds*/ 1, /*numInts*/ 0);
-                    handle->data[0] = buffer.acquireFence;
-                    outputBuffer.releaseFence = android::dupToAidl(handle);
-                    native_handle_delete(handle);
-                }
+                transferReleaseFence(buffer, outputBuffer);
             } else {
                 offlineBuffers.push_back(buffer);
             }
@@ -983,7 +1013,8 @@ status_t ExternalCameraDeviceSession::initDefaultRequests() {
     UPDATE(md, ANDROID_STATISTICS_HOT_PIXEL_MAP_MODE, &hotpixelMode, 1);
 
     const auto& fr = mSupportedFormats.front().frameRates.front();
-    const int64_t period = f21::durationNs(fr.durationNumerator, fr.durationDenominator);
+    const int64_t period = f21::frameDurations(mCameraId,
+            f21::durationNs(fr.durationNumerator, fr.durationDenominator)).minimum;
     UPDATE(md, ANDROID_SENSOR_FRAME_DURATION, &period, 1);
 
     uint8_t antibandingMode = ANDROID_CONTROL_AE_ANTIBANDING_MODE_OFF;
@@ -1131,6 +1162,7 @@ int ExternalCameraDeviceSession::configureV4l2StreamLocked(const SupportedV4L2Fo
     mAvailable.clear();
     mPendingIndex = -1;
     mFirstCapture = true;
+    mPreviousPeriod.reset();
     mDarkLimit = false;
     mExposure = f21::ae::defaults(mCameraId == "0" ? f21::ae::rear : f21::ae::front);
     mV4L2BufferCount = req_buffers.count;
@@ -1674,19 +1706,14 @@ Status ExternalCameraDeviceSession::processCaptureRequestError(
     // Fill output buffers
     CaptureResult result;
     result.frameNumber = req->frameNumber;
-    result.partialResult = 1;
+    result.partialResult = 0;  // ERROR_REQUEST returns buffers without metadata
     result.inputBuffer.streamId = -1;
     result.outputBuffers.resize(req->buffers.size());
     for (size_t i = 0; i < req->buffers.size(); i++) {
         result.outputBuffers[i].streamId = req->buffers[i].streamId;
         result.outputBuffers[i].bufferId = req->buffers[i].bufferId;
         result.outputBuffers[i].status = BufferStatus::ERROR;
-        if (req->buffers[i].acquireFence >= 0) {
-            // numFds = 0 for error
-            native_handle_t* handle = native_handle_create(/*numFds*/ 0, /*numInts*/ 0);
-            result.outputBuffers[i].releaseFence = android::dupToAidl(handle);
-            native_handle_delete(handle);
-        }
+        transferReleaseFence(req->buffers[i], result.outputBuffers[i]);
     }
 
     // update inflight records
@@ -1728,25 +1755,40 @@ Status ExternalCameraDeviceSession::processCaptureResult(std::shared_ptr<HalRequ
         result.outputBuffers[i].bufferId = req->buffers[i].bufferId;
         if (req->buffers[i].fenceTimeout) {
             result.outputBuffers[i].status = BufferStatus::ERROR;
-            if (req->buffers[i].acquireFence >= 0) {
-                native_handle_t* handle = native_handle_create(/*numFds*/ 1, /*numInts*/ 0);
-                handle->data[0] = req->buffers[i].acquireFence;
-                result.outputBuffers[i].releaseFence = android::dupToAidl(handle);
-                native_handle_delete(handle);
-            }
             notifyError(req->frameNumber, req->buffers[i].streamId, ErrorCode::ERROR_BUFFER);
         } else {
             result.outputBuffers[i].status = BufferStatus::OK;
-            // TODO: refactor
-            if (req->buffers[i].acquireFence >= 0) {
-                native_handle_t* handle = native_handle_create(/*numFds*/ 1, /*numInts*/ 0);
-                handle->data[0] = req->buffers[i].acquireFence;
-                result.outputBuffers[i].releaseFence = android::dupToAidl(handle);
-                native_handle_delete(handle);
-            }
         }
+        transferReleaseFence(req->buffers[i], result.outputBuffers[i]);
     }
 
+    if (req->period) {
+        int64_t period = req->period->result(false);
+        if (!period) {
+            // Return pixels and fences now. Only the metadata needs the next
+            // timestamp. AIDL permits buffer-only results with partialResult 0.
+            result.partialResult = 0;
+            invokeProcessCaptureResultCallback(results, /* tryWriteFmq */ false);
+            freeReleaseFences(results);
+            result.outputBuffers.clear();
+            result.partialResult = 1;
+            period = req->period->result(true);
+            if (period < 0) {
+                // Pixels and release fences have already been delivered.
+                // Report missing metadata once, even if the ioctl later returns.
+                ALOGE("%s: frame %d timed out awaiting successor", __FUNCTION__, req->frameNumber);
+                {
+                    std::lock_guard<std::mutex> lk(mInflightFramesLock);
+                    mInflightFrames.erase(req->frameNumber);
+                }
+                notifyError(req->frameNumber, -1, ErrorCode::ERROR_RESULT);
+                return Status::OK;
+            }
+        }
+        auto entry = req->setting.find(ANDROID_SENSOR_FRAME_DURATION);
+        // The request path reserved this field before queueing its buffer.
+        if (entry.count == 1 && entry.type == TYPE_INT64) entry.data.i64[0] = period;
+    }
     // Fill capture result metadata
     fillCaptureResult(req->setting, req->shutterTs);
     const camera_metadata_t* rawResult = req->setting.getAndLock();
@@ -1987,8 +2029,7 @@ bool ExternalCameraDeviceSession::BufferRequestThread::threadLoop() {
             return false;
         }
 
-        std::vector<int> importedFences;
-        importedFences.resize(bufRets.size());
+        std::vector<int> importedFences(bufRets.size(), -1);
         bool hasError = false;
         for (size_t i = 0; i < bufRets.size(); i++) {
             int streamId = bufRets[i].streamId;
@@ -2017,14 +2058,12 @@ bool ExternalCameraDeviceSession::BufferRequestThread::threadLoop() {
 
                     if (s != Status::OK) {
                         ALOGE("%s: stream %d import buffer failed!", __FUNCTION__, streamId);
-                        cleanupInflightFences(importedFences, i - 1);
                         hasError = true;
                         break;
                     }
                     h = makeFromAidl(hBuf.acquireFence);
                     if (!sHandleImporter.importFence(h, mBufferReqs[i].acquireFence)) {
                         ALOGE("%s: stream %d import fence failed!", __FUNCTION__, streamId);
-                        cleanupInflightFences(importedFences, i - 1);
                         native_handle_delete(h);
                         hasError = true;
                         break;
@@ -2038,6 +2077,7 @@ bool ExternalCameraDeviceSession::BufferRequestThread::threadLoop() {
                     break;
             }
             if (hasError) {
+                cleanupInflightFences(importedFences, i);
                 mBufferReqs.clear();
                 lk.unlock();
                 mRequestDoneCond.notify_one();

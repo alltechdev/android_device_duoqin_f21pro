@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <array>
 #include "F21Profile.h"
+#include "F21FrameLight.h"
 #include "F21SensorControls.h"
 #include <cassert>
 #include <condition_variable>
@@ -16,6 +17,10 @@ using nsecs_t = int64_t;
 nsecs_t systemTime(int){return duration_cast<nanoseconds>(steady_clock::now().time_since_epoch()).count();}
 #define ATRACE_CALL() ((void)0)
 #define ALOGE(...) ((void)0)
+enum : uint8_t {
+    ANDROID_FLASH_STATE_UNAVAILABLE, ANDROID_FLASH_STATE_CHARGING,
+    ANDROID_FLASH_STATE_READY, ANDROID_FLASH_STATE_FIRED, ANDROID_FLASH_STATE_PARTIAL
+};
 int ends[2];
 std::atomic<unsigned> queued{0};
 int dequeued = 0, current = -1;
@@ -80,10 +85,20 @@ struct ExternalCameraDeviceSession {
     int mPendingIndex=-1,mNumDequeuedV4l2Buffers=0,kBufferWaitTimeoutSec=3;
     nsecs_t mCaptureStart=0;
     bool mFirstCapture=true;
+    bool mDarkLimit=false;
     std::string mCameraId="1";
     f21::ae::Pair mExposure=f21::ae::defaults(f21::ae::front);
     unsigned mMaxV4L2BufferSize=2400000;
-    std::unique_ptr<V4L2Frame> dequeueV4l2FrameLocked(nsecs_t*, bool, f21::ae::State*);
+    std::unique_ptr<V4L2Frame> dequeueV4l2FrameLocked(nsecs_t*, bool, f21::ae::State*,
+                                                     f21::CaptureLight&, uint8_t*);
+    std::unique_ptr<V4L2Frame> dequeueV4l2FrameLocked(nsecs_t* stamp, bool automatic,
+                                                     f21::ae::State* state) {
+        f21::CaptureLight unlit(nullptr, false, false);
+        uint8_t flash = 255;
+        auto frame = dequeueV4l2FrameLocked(stamp, automatic, state, unlit, &flash);
+        assert(!frame || flash == ANDROID_FLASH_STATE_UNAVAILABLE);
+        return frame;
+    }
     void enqueueV4l2Frame(const std::shared_ptr<V4L2Frame>&);
 };
 #define ioctl mockIoctl
@@ -103,6 +118,10 @@ int main(){
     assert(!f21::captureTime(b,0,2000000000));
     assert(f21::frameWait(1930ms, true) == 8s);
     assert(f21::frameWait(1930ms, false) == 4360ms);
+    assert(f21::frameWait(1905ms, true) == 8s);
+    assert(f21::frameWait(1864ms, true) == 8s);
+    assert(f21::frameWait(1905ms, false) == 4310ms);
+    assert(f21::frameWait(1864ms, false) == 4228ms);
     assert(f21::frameWait(4s, true) == 8500ms);
     assert(pipe(ends)==0);
     ExternalCameraDeviceSession s;

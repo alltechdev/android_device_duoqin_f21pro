@@ -761,9 +761,9 @@ status_t ExternalCameraDevice::initOutputCharsKeysByFormat(
 
         int64_t minFrameDuration = std::numeric_limits<int64_t>::max();
         for (const auto& fr : supportedFormat.frameRates) {
-            // 1000000000LL < (2^32 - 1) and
-            // fr.durationNumerator is uint32_t, so no overflow here
-            int64_t frameDuration = 1000000000LL * fr.durationNumerator / fr.durationDenominator;
+            const int64_t profile = f21::durationNs(fr.durationNumerator, fr.durationDenominator);
+            if (!profile) return BAD_VALUE;
+            const int64_t frameDuration = f21::frameDurations(mCameraId, profile).minimum;
             if (frameDuration < minFrameDuration) {
                 minFrameDuration = frameDuration;
             }
@@ -822,7 +822,7 @@ status_t ExternalCameraDevice::calculateMinFps(
     const auto& fr = mSupportedFormats.front().frameRates.front();
     const int64_t maxFrameDuration = f21::durationNs(fr.durationNumerator, fr.durationDenominator);
     if (!maxFrameDuration) return BAD_VALUE;
-    // No integer AE range represents this sub-Hz device. AE is off.
+    // Retain the existing upper bound. This driver has no programmable AE rates.
     UPDATE(ANDROID_SENSOR_INFO_MAX_FRAME_DURATION, &maxFrameDuration, 1);
 
     return OK;

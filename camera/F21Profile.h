@@ -6,6 +6,9 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <poll.h>
 #include <cstdint>
 #include <cstring>
@@ -47,11 +50,107 @@ inline std::string deviceName(const Profile& sensor) {
     return std::string("device@1.1/internal/") + sensor.id;
 }
 
-// The stopped sensor has a measured period, not a programmable AE rate.
+// The stopped driver's V4L2 period includes the original qualification cycle.
 inline int64_t durationNs(uint32_t numerator, uint32_t denominator) {
     if (!numerator || !denominator || denominator > 120ULL * numerator) return 0;
     return 1000000000LL * numerator / denominator;
 }
+
+struct FrameDurations {
+    int64_t minimum;
+    int64_t nominal;
+    int64_t maximum;
+
+    // AE controls the sensor. Only manual, slower requests need pacing.
+    int64_t target(bool automatic, int64_t requested) const {
+        if (automatic || requested <= minimum) return minimum;
+        return requested > maximum ? maximum : requested;
+    }
+};
+
+inline FrameDurations frameDurations(const std::string& id, int64_t profile) {
+    // Both routes still use the same full-size readout for all output sizes.
+    // Warm F21 recordings including VGA, HD and dual streams reached 329.242 ms.
+    // Use whole ms for the minimum and the warm median for isolated captures.
+    // Keep the existing upper limit and the separate V4L2 timeout calculation.
+    if ((id == "0" && profile == 1905000000) || (id == "1" && profile == 1864000000))
+        return {329000000, 365000000, profile};
+    return {profile, profile, profile};
+}
+
+// Pair a frame with its successor, never with the preceding frame. A capture
+// is only started by a real request. A single shot needs no lookahead.
+class FramePeriod {
+    const FrameDurations bounds;
+    const int64_t queued, stamp, target;
+    std::mutex lock;
+    std::condition_variable ready;
+    enum class State { Open, Pending, Final };
+    State state = State::Open;
+    int64_t duration;
+
+  public:
+    // A paired request follows a successful dequeue, so the queue is warm
+    // with no discarded slot pending. Allow maximum pacing, one slot wait,
+    // one warm poll and scheduling slack. A stuck ioctl can outlive them.
+    static constexpr auto metadataTimeout = std::chrono::seconds(10);
+    const bool pacedTorch;
+
+    FramePeriod(FrameDurations limits, int64_t start, int64_t end, int64_t period,
+                bool retainedTorch = false)
+        : bounds(limits), queued(start), stamp(end), target(period),
+          duration(target > bounds.minimum ? target : bounds.nominal),
+          pacedTorch(retainedTorch && target > bounds.minimum) {}
+
+    // The request thread owns QBUF. Space manual requests by their QBUF
+    // starts so that processing time already spent counts toward the period.
+    // Do this before activating any flash. A flush interrupts the wait.
+    template <typename Now>
+    bool begin(const std::atomic<unsigned>& cancelling, Now now) {
+        if (cancelling.load()) return false;
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            // Only pair before the previous result was committed. If the
+            // client paused, still honor any remaining manual pacing.
+            if (state == State::Open) state = State::Pending;
+        }
+        while (!cancelling.load() && target > bounds.minimum) {
+            const int64_t remaining = target - (now() - queued);
+            if (remaining <= 0) break;
+            std::this_thread::sleep_for(std::chrono::nanoseconds(
+                    remaining < 20000000 ? remaining : 20000000));
+        }
+        return !cancelling.load();
+    }
+
+    void complete(int64_t next) {
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            if (state != State::Pending) return;
+            // The maximum limits requests, not measured receiver times.
+            // Failed or cancelled captures have no following timestamp.
+            if (next > stamp) duration = next - stamp;
+            state = State::Final;
+        }
+        ready.notify_all();
+    }
+
+    // Check before handing back buffers. Wait only for metadata, with no
+    // stream, buffer or device lock held and only for an accepted successor.
+    int64_t result(bool wait) {
+        std::unique_lock<std::mutex> guard(lock);
+        if (state == State::Open) state = State::Final;  // no admitted successor
+        if (state == State::Pending) {
+            if (!wait) return 0;
+            // Late completion must never change an already returned error.
+            if (!ready.wait_for(guard, metadataTimeout, [this] { return state == State::Final; })) {
+                state = State::Final;
+                duration = -ETIMEDOUT;
+            }
+        }
+        return duration;
+    }
+};
 
 // The F21 driver reports the monotonic time when it first observed drain.
 // Keep the kernel timestamp. A userspace wakeup can be much later.

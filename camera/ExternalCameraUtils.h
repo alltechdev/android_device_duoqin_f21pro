@@ -18,6 +18,7 @@
 #ifndef HARDWARE_INTERFACES_CAMERA_DEVICE_DEFAULT_EXTERNALCAMERAUTILS_H_
 #define HARDWARE_INTERFACES_CAMERA_DEVICE_DEFAULT_EXTERNALCAMERAUTILS_H_
 
+#include "F21Profile.h"
 #include <CameraMetadata.h>
 #include <HandleImporter.h>
 #include <aidl/android/hardware/camera/common/Status.h>
@@ -220,6 +221,7 @@ struct HalRequest {
     common::V1_0::helper::CameraMetadata setting;
     std::shared_ptr<Frame> frameIn;
     nsecs_t shutterTs;
+    std::shared_ptr<f21::FramePeriod> period;
     std::vector<HalStreamBuffer> buffers;
 };
 

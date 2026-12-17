@@ -395,6 +395,7 @@ class ExternalCameraDeviceSession : public BnCameraDeviceSession, public OutputT
     f21::ae::Pair mExposure{};  // next request, protected by mLock
     int mPendingIndex = -1;  // protected by mLock
     int64_t mCaptureStart = 0;
+    std::shared_ptr<f21::FramePeriod> mPreviousPeriod;  // serialized by mInterfaceLock
     bool mFirstCapture = true;  // protected by mLock
 };
 
