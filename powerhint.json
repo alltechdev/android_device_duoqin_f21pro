@@ -12,7 +12,7 @@
             "Path": "/sys/devices/platform/11007000.i2c/i2c-0/0-0040/power/wakeup",
             "Values": ["enabled", "disabled"],
             "DefaultIndex": 1,
-            "ResetOnInit": false,
+            "ResetOnInit": true,
             "WriteOnly": true
         }
     ],
