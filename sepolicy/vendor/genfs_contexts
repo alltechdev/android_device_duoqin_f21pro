@@ -22,3 +22,19 @@ genfscon sysfs /firmware/devicetree/base/chosen/atag,devinfo u:object_r:vendor_f
 
 # Only the F21 GSL wakeup policy switch.
 genfscon sysfs /devices/platform/11007000.i2c/i2c-0/0-0040/power/wakeup u:object_r:vendor_f21_sysfs_touch_wake:s0
+
+# Suspend-service counters. Match the wakeupN directory prefix, never power/wakeup.
+# Recheck the alarmtimer and MT6370 .auto paths after probe-order changes.
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:pmic/mt6357-charger-type/power_supply/mtk_charger_type/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:pmic/mt6357-gauge/power_supply/mt6357-gauge/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:pmic/mt6357-rtc/rtc/rtc0/alarmtimer.2.auto/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1000d000.pwrap/1000d000.pwrap:pmic/mt6357-rtc/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/10010000.keyboard/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/10500000.scp/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-charger.4.auto/power_supply/mt6370-charger/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-charger.4.auto/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-tcpc.6.auto/power_supply/tcpm-source-psy-mt6370-tcpc.6.auto/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/mt6370-tcpc.6.auto/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11016000.i2c/i2c-5/5-0034/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/11200000.usb/wakeup/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/odm/odm:gpio-keys/wakeup/wakeup u:object_r:sysfs_wakeup:s0
