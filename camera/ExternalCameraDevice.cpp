@@ -26,6 +26,7 @@
 #include <aidl/android/hardware/camera/common/Status.h>
 #include <convert.h>
 #include <linux/videodev2.h>
+#include <mutex>
 #include <regex>
 #include <set>
 
@@ -1018,12 +1019,19 @@ void ExternalCameraDevice::trimSupportedFormats(CroppingType cropType,
 }
 
 binder_status_t ExternalCameraDevice::dump(int fd, const char** args, uint32_t numArgs) {
-    std::shared_ptr<ExternalCameraDeviceSession> session = mSession.lock();
-    if (session == nullptr) {
+    if (mLock.tryLock() != NO_ERROR) {
+        dprintf(fd, "External camera device busy\n");
+        return STATUS_OK;
+    }
+    std::shared_ptr<ExternalCameraDeviceSession> session;
+    {
+        std::lock_guard<Mutex> lock(mLock, std::adopt_lock);
+        session = mSession.lock();
+    }
+    if (!session) {
         dprintf(fd, "No active camera device session instance\n");
         return STATUS_OK;
     }
-
     return session->dump(fd, args, numArgs);
 }
 

@@ -43,6 +43,8 @@
 #include <sync/sync.h>
 #include <utils/Trace.h>
 #include <deque>
+#include <mutex>
+#include <vector>
 
 #define HAVE_JPEG  // required for libyuv.h to export MJPEG decode APIs
 #include <libyuv.h>
@@ -62,34 +64,6 @@ static constexpr size_t kMetadataMsgQueueSize = 1 << 18 /* 256kB */;
 constexpr int MAX_RETRY = 15;  // Allow retry some ioctl failures a few times to account for some
                                // webcam showing temporarily ioctl failures.
 constexpr int IOCTL_RETRY_SLEEP_US = 33000;  // 33ms * MAX_RETRY = 0.5 seconds
-
-// Constants for tryLock during dumpstate
-static constexpr int kDumpLockRetries = 50;
-static constexpr int kDumpLockSleep = 60000;
-
-bool tryLock(Mutex& mutex) {
-    bool locked = false;
-    for (int i = 0; i < kDumpLockRetries; ++i) {
-        if (mutex.tryLock() == NO_ERROR) {
-            locked = true;
-            break;
-        }
-        usleep(kDumpLockSleep);
-    }
-    return locked;
-}
-
-bool tryLock(std::mutex& mutex) {
-    bool locked = false;
-    for (int i = 0; i < kDumpLockRetries; ++i) {
-        if (mutex.try_lock()) {
-            locked = true;
-            break;
-        }
-        usleep(kDumpLockSleep);
-    }
-    return locked;
-}
 
 }  // anonymous namespace
 
@@ -1828,78 +1802,62 @@ ssize_t ExternalCameraDeviceSession::getJpegBufferSize(int32_t width, int32_t he
 }
 binder_status_t ExternalCameraDeviceSession::dump(int fd, const char** /*args*/,
                                                   uint32_t /*numArgs*/) {
-    bool intfLocked = tryLock(mInterfaceLock);
-    if (!intfLocked) {
-        dprintf(fd, "!! ExternalCameraDeviceSession interface may be deadlocked !!\n");
+    // A dump is diagnostic. Do not wait for capture, access unprotected
+    // containers on contention, or hold any camera lock across pipe I/O.
+    bool closed = false;
+    bool streaming = false;
+    int videoFd = -1;
+    size_t count = 0, dequeued = 0;
+    double fps = 0;
+    SupportedV4L2Format fmt{};
+    std::unordered_set<uint32_t> frames;
+    std::shared_ptr<OutputThread> output;
+    const char* busy = [&]() -> const char* {
+        if (mInterfaceLock.tryLock() != NO_ERROR) return "interface";
+        std::lock_guard<Mutex> interfaceLock(mInterfaceLock, std::adopt_lock);
+        if (mLock.tryLock() != NO_ERROR) return "session";
+        std::lock_guard<Mutex> sessionLock(mLock, std::adopt_lock);
+        closed = mClosed;
+        if (closed) return nullptr;
+        streaming = mV4l2Streaming;
+        videoFd = mV4l2Fd.get();
+        fmt = mV4l2StreamingFmt;
+        fps = mV4l2StreamingFps;
+        count = mV4L2BufferCount;
+        output = mOutputThread;
+        if (streaming) {
+            std::unique_lock<std::mutex> lock(mV4l2BufferLock, std::try_to_lock);
+            if (!lock) return "buffer queue";
+            dequeued = mNumDequeuedV4l2Buffers;
+        }
+        std::unique_lock<std::mutex> lock(mInflightFramesLock, std::try_to_lock);
+        if (!lock) return "inflight frames";
+        frames = mInflightFrames;
+        return nullptr;
+    }();
+    if (busy) {
+        dprintf(fd, "External camera %s busy (%s)\n", mCameraId.c_str(), busy);
+        return STATUS_OK;
     }
-
-    if (isClosed()) {
+    if (closed) {
         dprintf(fd, "External camera %s is closed\n", mCameraId.c_str());
         return STATUS_OK;
     }
 
-    bool streaming = false;
-    size_t v4L2BufferCount = 0;
-    SupportedV4L2Format streamingFmt;
-    {
-        bool sessionLocked = tryLock(mLock);
-        if (!sessionLocked) {
-            dprintf(fd, "!! ExternalCameraDeviceSession mLock may be deadlocked !!\n");
-        }
-        streaming = mV4l2Streaming;
-        streamingFmt = mV4l2StreamingFmt;
-        v4L2BufferCount = mV4L2BufferCount;
-
-        if (sessionLocked) {
-            mLock.unlock();
-        }
-    }
-
-    std::unordered_set<uint32_t> inflightFrames;
-    {
-        bool iffLocked = tryLock(mInflightFramesLock);
-        if (!iffLocked) {
-            dprintf(fd,
-                    "!! ExternalCameraDeviceSession mInflightFramesLock may be deadlocked !!\n");
-        }
-        inflightFrames = mInflightFrames;
-        if (iffLocked) {
-            mInflightFramesLock.unlock();
-        }
-    }
-
     dprintf(fd, "External camera %s V4L2 FD %d, cropping type %s, %s\n", mCameraId.c_str(),
-            mV4l2Fd.get(), (mCroppingType == VERTICAL) ? "vertical" : "horizontal",
+            videoFd, (mCroppingType == VERTICAL) ? "vertical" : "horizontal",
             streaming ? "streaming" : "not streaming");
-
     if (streaming) {
-        // TODO: dump fps later
-        dprintf(fd, "Current V4L2 format %c%c%c%c %dx%d @ %ffps\n", streamingFmt.fourcc & 0xFF,
-                (streamingFmt.fourcc >> 8) & 0xFF, (streamingFmt.fourcc >> 16) & 0xFF,
-                (streamingFmt.fourcc >> 24) & 0xFF, streamingFmt.width, streamingFmt.height,
-                mV4l2StreamingFps);
-
-        size_t numDequeuedV4l2Buffers = 0;
-        {
-            std::lock_guard<std::mutex> lk(mV4l2BufferLock);
-            numDequeuedV4l2Buffers = mNumDequeuedV4l2Buffers;
-        }
-        dprintf(fd, "V4L2 buffer queue size %zu, dequeued %zu\n", v4L2BufferCount,
-                numDequeuedV4l2Buffers);
+        dprintf(fd, "Current V4L2 format %c%c%c%c %dx%d @ %ffps\n", fmt.fourcc & 0xFF,
+                (fmt.fourcc >> 8) & 0xFF, (fmt.fourcc >> 16) & 0xFF, (fmt.fourcc >> 24) & 0xFF,
+                fmt.width, fmt.height, fps);
+        dprintf(fd, "V4L2 buffer queue size %zu, dequeued %zu\n", count, dequeued);
     }
-
     dprintf(fd, "In-flight frames (not sorted):");
-    for (const auto& frameNumber : inflightFrames) {
-        dprintf(fd, "%d, ", frameNumber);
-    }
+    for (uint32_t frame : frames) dprintf(fd, "%u, ", frame);
     dprintf(fd, "\n");
-    mOutputThread->dump(fd);
+    if (output) output->dump(fd);
     dprintf(fd, "\n");
-
-    if (intfLocked) {
-        mInterfaceLock.unlock();
-    }
-
     return STATUS_OK;
 }
 
@@ -2232,16 +2190,27 @@ void ExternalCameraDeviceSession::OutputThread::flush() {
 }
 
 void ExternalCameraDeviceSession::OutputThread::dump(int fd) {
-    std::lock_guard<std::mutex> lk(mRequestListLock);
-    if (mProcessingRequest) {
-        dprintf(fd, "OutputThread processing frame %d\n", mProcessingFrameNumber);
+    bool processing;
+    uint32_t frame;
+    std::vector<uint32_t> pending;
+    {
+        std::unique_lock<std::mutex> lock(mRequestListLock, std::try_to_lock);
+        if (!lock) {
+            dprintf(fd, "OutputThread request list busy\n");
+            return;
+        }
+        processing = mProcessingRequest;
+        frame = mProcessingFrameNumber;
+        pending.reserve(mRequestList.size());
+        for (const auto& req : mRequestList) pending.push_back(req->frameNumber);
+    }
+    if (processing) {
+        dprintf(fd, "OutputThread processing frame %u\n", frame);
     } else {
         dprintf(fd, "OutputThread not processing any frames\n");
     }
     dprintf(fd, "OutputThread request list contains frame: ");
-    for (const auto& req : mRequestList) {
-        dprintf(fd, "%d, ", req->frameNumber);
-    }
+    for (uint32_t number : pending) dprintf(fd, "%u, ", number);
     dprintf(fd, "\n");
 }
 
