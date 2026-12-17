@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy, tests, tap wake migration and Power HAL reconnect |
 | LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home and keypad navigation |
-| LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and final MMS download status |
+| LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
 | LineageOS external/wpa_supplicant_8 | 4d70ee052a9f65038a24ec7ea2f2bb3f92b17277 | Optional HT fallback for 2.4 GHz hotspots |
