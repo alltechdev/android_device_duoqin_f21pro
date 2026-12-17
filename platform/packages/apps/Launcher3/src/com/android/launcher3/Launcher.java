@@ -324,6 +324,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Thunk
     Hotseat mHotseat;
+    private @Nullable ItemInfo mHotseatReturnItem;
 
     private DropTargetBar mDropTargetBar;
 
@@ -1024,6 +1025,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     public void onStateSetStart(LauncherState state) {
         super.onStateSetStart(state);
+        mHotseatReturnItem = null;
         addActivityFlags(ACTIVITY_STATE_TRANSITION_ACTIVE);
 
         if (state.hasFlag(FLAG_WORKSPACE_ICONS_BEING_DRAGGED)) {
@@ -1120,6 +1122,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Override
     protected void onPause() {
+        mHotseatReturnItem = null;
         // Ensure that items added to Launcher are queued until Launcher returns
         ItemInstallQueue.INSTANCE.get(this).pauseModelPush(FLAG_ACTIVITY_PAUSED);
 
@@ -1921,10 +1924,16 @@ public class Launcher extends StatefulActivity<LauncherState>
     private boolean handlePhoneKey(int keyCode) {
         if (isInState(NORMAL)) {
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && getHotseat().hasFocus()) {
-                mStateManager.goToState(ALL_APPS, true, forEndCallback(() -> {
-                    var apps = mAppsView.getActiveRecyclerView();
-                    if (apps != null && isInState(ALL_APPS)) {
-                        apps.requestFocus(View.FOCUS_DOWN);
+                View child = getHotseat().getShortcutsAndWidgets().getFocusedChild();
+                Object tag = child == null ? null : child.getTag();
+                mStateManager.goToState(ALL_APPS, true, forEndCallback(success -> {
+                    if (success && mStateManager.isInStableState(ALL_APPS)
+                            && hasBeenResumed() && hasWindowFocus()) {
+                        var apps = mAppsView.getActiveRecyclerView();
+                        if (apps != null) {
+                            mHotseatReturnItem = tag instanceof ItemInfo item ? item : null;
+                            apps.requestFocus(View.FOCUS_DOWN);
+                        }
                     }
                 }));
                 return true;
@@ -1936,13 +1945,29 @@ public class Launcher extends StatefulActivity<LauncherState>
                 int index = apps.getChildAdapterPosition(apps.getFocusedChild());
                 if (index >= 0 && index < getDeviceProfile().getAllAppsProfile()
                         .getNumShownAllAppsColumns()) {
-                    mStateManager.goToState(NORMAL, true,
-                            forEndCallback(() -> getHotseat().requestFocus(View.FOCUS_UP)));
+                    // The next state transition clears the pending drawer origin.
+                    ItemInfo origin = mHotseatReturnItem;
+                    mStateManager.goToState(NORMAL, true, forEndCallback(success -> {
+                        if (success && mStateManager.isInStableState(NORMAL)
+                                && hasBeenResumed() && hasWindowFocus()) {
+                            restoreHotseatFocus(origin);
+                        }
+                    }));
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    private void restoreHotseatFocus(@Nullable ItemInfo origin) {
+        // The dock can change while All Apps is open. Match the current direct child.
+        var icons = getHotseat().getShortcutsAndWidgets();
+        View child = origin == null ? null : icons.findViewWithTag(origin);
+        if (child == null || child.getParent() != icons || child.getTag() != origin
+                || !child.isShown() || !child.isEnabled() || !child.requestFocus(View.FOCUS_UP)) {
+            getHotseat().requestFocus(View.FOCUS_UP);
+        }
     }
 
     @Override
