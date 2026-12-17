@@ -182,3 +182,7 @@ vendor/lib64/hw/android.hardware.gnss@2.1-impl-mediatek.so|c25b89095c1e28ac766fb
 vendor/lib64/hw/gps.default.so|d8bb6ca18f053d7886206482a373f01b545c001e
 vendor/lib64/lbs_hidl_service-impl.so|c6df51f38fda556bb2888d4461a97cc11e1232a0
 vendor/lib64/vendor.mediatek.hardware.lbs@1.0.so|5ec9de684b1f409865f92afadbb20f470840c0a9
+
+# UICC secure element - F21 USA 6.1.3
+vendor/bin/hw/android.hardware.secure_element@1.2-service-mediatek|43b4a3f088c5469da38e8e3909b0096a36d1e931
+vendor/etc/init/android.hardware.secure_element@1.2-service-mediatek.rc|0c6f07a2b8522a52e23d3a20151c0360a7c441c6

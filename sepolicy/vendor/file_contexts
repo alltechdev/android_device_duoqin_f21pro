@@ -88,3 +88,4 @@
 # Label just the torch attributes, independent of the MFD probe order.
 /sys/devices/platform/11016000\.i2c/i2c-5/5-0034/mt6370-flashlight\.[0-9]+\.auto/leds/white:torch/brightness u:object_r:vendor_f21_sysfs_torch_level:s0
 /sys/devices/platform/11016000\.i2c/i2c-5/5-0034/mt6370-flashlight\.[0-9]+\.auto/leds/white:torch/(max_brightness|f21_state) u:object_r:vendor_f21_sysfs_torch_status:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.secure_element@1\.2-service-mediatek    u:object_r:vendor_f21_uicc_exec:s0

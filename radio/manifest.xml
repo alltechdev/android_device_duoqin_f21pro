@@ -26,4 +26,9 @@
         <fqname>@2.0::IMtkRadioEx/mtkSlot1</fqname>
         <fqname>@2.0::IMtkRadioEx/mtkSmartRatSwitch1</fqname>
     </hal>
+    <hal format="hidl">
+        <name>android.hardware.secure_element</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.2::ISecureElement/SIM1</fqname>
+    </hal>
 </manifest>

@@ -177,3 +177,6 @@ PRODUCT_COPY_FILES += \
 # The stock WMT loader publishes this SoC ID for mnld. The ACK driver
 # supports only MT6761 and validates the connectivity IP at startup.
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.connsys.chipid=0x6761
+
+# UICC reader backed by the MediaTek SIM1 HAL.
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.se.omapi.uicc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.se.omapi.uicc.xml
