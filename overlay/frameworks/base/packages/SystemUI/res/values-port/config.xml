@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Reserve room for the pager and Edit above the fixed controls and navigation bar. -->
+    <integer name="quick_settings_paginated_grid_num_rows">2</integer>
+    <!-- The expanded header still has separate clock, privacy and date rows. -->
+    <dimen name="qs_panel_padding_top">60dp</dimen>
+</resources>
