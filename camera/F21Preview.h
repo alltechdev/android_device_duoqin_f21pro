@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: Apache-2.0
+#pragma once
+
+#include "F21Raw10.h"
+#include <libyuv/scale.h>
+
+namespace f21::raw10 {
+
+// A single planar or flexible VGA stream covers the Aperture viewfinder.
+// A JPEG, including a simultaneous shutter request, needs the full frame.
+template <class Buffers>
+inline bool vgaOnly(const Buffers& outputs) {
+    if (outputs.size() != 1) return false;
+    const auto& b = outputs.front();
+    using Format = decltype(b.format);
+    return b.width == 640 && b.height == 480 &&
+           (b.format == Format::YCBCR_420_888 || b.format == Format::YV12);
+}
+
+#if defined(__aarch64__)
+// Average four bilinear demosaic results in linear sensor space. The red
+// site of a GR/BG quad is at the top right. Its separable weights are
+// (1,3) horizontally and (3,1) vertically. Blue has the opposite phase.
+inline uint16x8_t weighted(uint16x8_t center, uint16x8_t side,
+                           uint16x8_t end, uint16x8_t corner) {
+    uint16x8_t near = vmlaq_n_u16(side, center, 3);
+    uint16x8_t far = vmlaq_n_u16(corner, end, 3);
+    return vrshrq_n_u16(vmlaq_n_u16(far, near, 3), 4);
+}
+
+struct Quad {
+    uint16x8_t r, g, b;
+    Quad(const Row& t, const Row& u, const Row& v, const Row& w) {
+        r = weighted(u.odd, u.left, w.odd, w.left);
+        b = weighted(v.even, v.right, t.even, t.right);
+        uint16x8_t outer = vaddq_u16(vaddq_u16(t.odd, u.right), vaddq_u16(v.left, w.even));
+        g = vrshrq_n_u16(vmlaq_n_u16(outer, vaddq_u16(u.even, v.odd), 6), 4);
+    }
+};
+
+template <bool Front>
+inline void halfRows(const Curves& lut, size_t width, const uint16_t* a,
+                     const uint16_t* b, const uint16_t* c, const uint16_t* d,
+                     const uint16_t* e, const uint16_t* f, uint8_t* y0, uint8_t* y1,
+                     uint8_t* cb, uint8_t* cr) {
+    for (size_t x = 0; x < width; x += 16) {
+        Row t(a+x), u(b+x), v(c+x), w(d+x), z(e+x), last(f+x);
+        // Reverse the rows within each quad for the front BG/GR mosaic.
+        Quad p = Front ? Quad(w,v,u,t) : Quad(t,u,v,w);
+        Quad q = Front ? Quad(last,z,w,v) : Quad(v,w,z,last);
+        uint8x16_t r = lut.r.encode(p.r, q.r);
+        uint8x16_t g = lut.g.encode(p.g, q.g);
+        uint8x16_t blue = lut.b.encode(p.b, q.b);
+        vst1_u8(y0 + x/2, y8(vget_low_u8(r), vget_low_u8(g), vget_low_u8(blue)));
+        vst1_u8(y1 + x/2, y8(vget_high_u8(r), vget_high_u8(g), vget_high_u8(blue)));
+        auto total = [](uint8x16_t component) {
+            uint16x8_t pairs = vpaddlq_u8(component);
+            return vadd_u16(vget_low_u16(pairs), vget_high_u16(pairs));
+        };
+        uint16x4_t sr = total(r), sg = total(g), sb = total(blue);
+        uint16x4_t k = vdup_n_u16(1024), ng = vsub_u16(k, sg);
+        uint32x4_t u32 = vmlal_n_u16(vshll_n_u16(sb, 7), vsub_u16(k, sr), 43);
+        uint32x4_t v32 = vmlal_n_u16(vshll_n_u16(sr, 7), ng, 107);
+        u32 = vmlal_n_u16(u32, ng, 85);
+        v32 = vmlal_n_u16(v32, vsub_u16(k, sb), 21);
+        uint8x8_t uv = vqmovn_u16(vrshrn_high_n_u32(vrshrn_n_u32(u32, 10), v32, 10));
+        uint32_t lower = vget_lane_u32(vreinterpret_u32_u8(uv), 0);
+        uint32_t upper = vget_lane_u32(vreinterpret_u32_u8(uv), 1);
+        __builtin_memcpy(cb + x/4, &lower, sizeof(lower));
+        __builtin_memcpy(cr + x/4, &upper, sizeof(upper));
+    }
+}
+
+// The source frame and plane capacities belong to the provider. Reuse
+// the top left of its native I420 working planes at their original strides.
+inline int halfFrame(uint32_t format, const uint8_t* raw, size_t bytes,
+                     size_t width, size_t height, uint8_t* y, size_t ys,
+                     uint8_t* u, uint8_t* v, size_t cs) {
+    auto lut = daylightFor(format, width, height);
+    if (!lut || !raw || !y || !u || !v || bytes != width/4*5*height ||
+        ys < width/2 || cs < width/4 || ys > SIZE_MAX/height || cs > SIZE_MAX/height ||
+        width%16 || height%4) return -1;
+    const size_t pitch = width + 2;
+    std::unique_ptr<uint16_t[]> rows(new (std::nothrow) uint16_t[6*pitch]);
+    if (!rows) return -1;
+    auto line = [&](size_t j) { return rows.get() + (j%6)*pitch; };
+    auto pair = format == V4L2_PIX_FMT_SBGGR10P ? halfRows<true> : halfRows<false>;
+    size_t next = 0;
+    for (size_t j = 0; j < height; j += 4) {
+        while (next < height && next <= j+4) {
+            unpack(raw + next*(width/4*5), line(next), width, false);
+            ++next;
+        }
+        pair(*lut, width, line(j ? j-1 : 1), line(j), line(j+1), line(j+2),
+             line(j+3), line(j+4 < height ? j+4 : j+2),
+             y + (j/2)*ys, y + (j/2+1)*ys, u + (j/4)*cs, v + (j/4)*cs);
+    }
+    return 0;
+}
+
+template <class Layout>
+inline int preview(uint32_t format, const uint8_t* raw, size_t bytes,
+                   size_t width, size_t height, const Layout& temp, const Layout& out) {
+    auto plane = [](void* data) { return static_cast<uint8_t*>(data); };
+    if (temp.chromaStep != 1 || out.chromaStep != 1 ||
+        out.yStride < 640 || out.cStride < 320 ||
+        halfFrame(format, raw, bytes, width, height, plane(temp.y), temp.yStride,
+                  plane(temp.cb), plane(temp.cr), temp.cStride) != 0) return -1;
+    return libyuv::I420Scale(plane(temp.y), temp.yStride, plane(temp.cb), temp.cStride,
+            plane(temp.cr), temp.cStride, width/2, height/2, plane(out.y), out.yStride,
+            plane(out.cb), out.cStride, plane(out.cr), out.cStride,
+            640, 480, libyuv::kFilterBilinear);
+}
+#endif
+
+}  // namespace f21::raw10

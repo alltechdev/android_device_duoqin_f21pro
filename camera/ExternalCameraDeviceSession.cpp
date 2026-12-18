@@ -18,6 +18,7 @@
 #define LOG_TAG "ExtCamDevSsn"
 // #define LOG_NDEBUG 0
 #include "F21Raw10.h"
+#include "F21Preview.h"
 #include "F21SensorControls.h"
 #include "F21Profile.h"
 #include <ui/GraphicBufferMapper.h>
@@ -2748,8 +2749,7 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
     }
 
     std::unique_lock<std::mutex> lk(mBufferLock);
-    // Convert input V4L2 frame to YU12 of the same size
-    // TODO: see if we can save some computation by converting to YV12 here
+    auto converted = mYu12Frame;
     uint8_t* inData;
     size_t inDataSize;
     if (req->frameIn->getData(&inData, &inDataSize) != 0) {
@@ -2785,6 +2785,20 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
     if (raw10 || req->frameIn->mFourcc == V4L2_PIX_FMT_MJPEG) {
         ATRACE_BEGIN("DecodeToI420");
         res = 0;
+#if defined(__aarch64__)
+        // Only this request can use the VGA buffer. Do not replace the
+        // native working frame used for JPEG, offline and mixed requests.
+        if (raw10 && !mCameraMuted && f21::raw10::vgaOnly(req->buffers)) {
+            auto it = mIntermediateBuffers.find(Size{640, 480});
+            YCbCrLayout layout{};
+            if (it != mIntermediateBuffers.end() && it->second->getLayout(&layout) == 0 &&
+                f21::raw10::preview(req->frameIn->mFourcc, inData, inDataSize,
+                        mYu12Frame->mWidth, mYu12Frame->mHeight,
+                        mYu12FrameLayout, layout) == 0) {
+                converted = it->second;
+            }
+        }
+#endif
         if (mCameraMuted) {
             res = libyuv::ConvertToI420(
                     mMuteTestPatternFrame.data(), mMuteTestPatternFrame.size(),
@@ -2793,7 +2807,7 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
                     static_cast<uint8_t*>(mYu12FrameLayout.cr), mYu12FrameLayout.cStride, 0, 0,
                     mYu12Frame->mWidth, mYu12Frame->mHeight, mYu12Frame->mWidth,
                     mYu12Frame->mHeight, libyuv::kRotate0, libyuv::FOURCC_RAW);
-        } else {
+        } else if (converted == mYu12Frame) {
             res = raw10 ? f21::toI420(req->frameIn->mFourcc, inData, inDataSize,
                     mYu12Frame->mWidth, mYu12Frame->mHeight,
                     static_cast<uint8_t*>(mYu12FrameLayout.y), mYu12FrameLayout.yStride,
@@ -2919,7 +2933,7 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
 
                 YCbCrLayout cropAndScaled;
                 ATRACE_BEGIN("cropAndScaleLocked");
-                int ret = cropAndScaleLocked(mYu12Frame, Size{halBuf.width, halBuf.height},
+                int ret = cropAndScaleLocked(converted, Size{halBuf.width, halBuf.height},
                                              &cropAndScaled);
                 ATRACE_END();
                 if (ret != 0) {
