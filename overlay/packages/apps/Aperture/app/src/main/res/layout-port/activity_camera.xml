@@ -19,6 +19,7 @@
         android:id="@+id/viewFinder"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:nextFocusDown="@+id/primaryBarLayout"
         android:soundEffectsEnabled="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -128,6 +129,7 @@
         android:layout_height="wrap_content"
         android:background="#D9000000"
         android:fillViewport="true"
+        android:nextFocusUp="@+id/viewFinder"
         android:scrollbars="none"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/secondaryBottomBarLayout"
@@ -230,6 +232,7 @@
         <ImageButton
             android:id="@+id/proButton"
             style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+            android:nextFocusUp="@+id/secondaryTopBarLayout"
             android:layout_marginStart="40dp"
             android:contentDescription="@string/pro_button_description"
             android:scaleType="fitXY"
@@ -241,6 +244,7 @@
         <ImageButton
             android:id="@+id/googleLensButton"
             style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+            android:nextFocusUp="@+id/secondaryTopBarLayout"
             android:layout_marginStart="40dp"
             android:contentDescription="@string/google_lens_button_description"
             android:src="@drawable/ic_google_lens"
@@ -263,6 +267,7 @@
         <ImageButton
             android:id="@+id/flashButton"
             style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+            android:nextFocusUp="@+id/secondaryTopBarLayout"
             android:layout_marginEnd="40dp"
             android:contentDescription="@string/flash_button_description"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -271,8 +276,13 @@
             app:srcCompat="@drawable/ic_flash_off" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- The preview fills the window, so nothing lies below it for a D-pad search.
+         Down enters this bar and focuses its first available button. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/primaryBarLayout"
+        android:descendantFocusability="afterDescendants"
+        android:focusable="true"
+        android:importantForAccessibility="no"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingTop="4dp"

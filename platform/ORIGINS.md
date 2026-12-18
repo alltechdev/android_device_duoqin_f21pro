@@ -8,7 +8,7 @@
 | LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. Restore D-pad Center in the compose field. |
 | LineageOS packages/apps/Contacts | 117939bb307da6953448ee26d08f65a2526862c9 | Make room for focused cards on Down release in portrait QuickContact. |
 | LineageOS packages/apps/DeskClock | 1ecb2d712df706066438973c82c2312695c5cb00 | D-pad Snooze and Dismiss confirmation, focus and shortcut key handling, exact snooze times across clock changes, and dismissal of the next occurrence of a repeating alarm. |
-| LineageOS packages/apps/Dialer | f09a1cd566779c1aaee83a9e45ebae0b64addf87 | In-call dialpad focus, tone ownership and DTMF window metadata |
+| LineageOS packages/apps/Dialer | f09a1cd566779c1aaee83a9e45ebae0b64addf87 | In-call dialpad focus, tone ownership, DTMF window metadata and main dialpad focus |
 | LineageOS packages/apps/SetupWizard | 9671c5aff0a14ff93e7b0200084e0fe72c444ff8 | Fit the portrait welcome screen to 480 × 640. Offer optional TT9 setup at completion, adapted from [Michal Brzozowski, DumberOS](https://github.com/DumberOS/android_packages_apps_SetupWizard/commit/dcc222682be66bd3403e1b984ed3e054b961e2e2). |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
