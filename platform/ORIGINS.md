@@ -5,7 +5,7 @@
 | LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy, tests, tap wake migration, Power HAL reconnect and paginated Quick Settings focus |
 | LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home, keypad navigation and TT9 setup on a fresh 4×4 layout |
 | LineageOS packages/apps/Aperture | 4114d9387aae5509534bee29776edbc934c64c24 | Use automatic video timing when no fixed frame rates are available |
-| LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. |
+| LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. Restore D-pad Center in the compose field. |
 | LineageOS packages/apps/SetupWizard | 9671c5aff0a14ff93e7b0200084e0fe72c444ff8 | Fit the portrait welcome screen to 480 × 640 |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
