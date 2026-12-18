@@ -10,19 +10,19 @@ Results from development builds. [Alpha releases](https://github.com/alltechdev/
 ### Works
 
 - Boot to Home, touchscreen, keypad and double-tap to wake
-- LTE data, outgoing call setup and incoming SMS on the 3/32
+- LTE data and connected outgoing calls on the 3/32
+- Incoming SMS and outgoing SMS submission on the 3/32
 - 2.4 GHz Wi-Fi, WPA2 hotspot and Bluetooth LE data transfer
 - [Front and rear photos](camera/ORIGIN.md) in Aperture
 
 ### Doesn't work reliably
 
-- LTE registration is intermittent
 - Camera preview and video are slow, and colors can look too warm
 - GPS reports satellite status. No position fix indoors.
 
 ### Not yet tested end to end
 
-- Two-way call audio, outgoing SMS delivery and MMS
+- Two-way call audio, SMS receipt at the other end and MMS delivery
 - Video recording with sound and Bluetooth headset calls
 - Outdoor GPS navigation
 - Cellular service on the 4/64
