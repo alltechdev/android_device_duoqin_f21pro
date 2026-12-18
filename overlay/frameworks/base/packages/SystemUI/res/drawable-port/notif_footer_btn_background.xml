@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2021 The Android Open Source Project
+    SPDX-License-Identifier: Apache-2.0
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight">
+    <item>
+        <inset android:insetTop="4dp" android:insetBottom="4dp">
+            <shape android:shape="rectangle">
+                <corners android:radius="20dp" />
+                <!-- Keep each 20dp icon in a 48dp target and leave room for Clear all. -->
+                <padding android:left="14dp" android:right="14dp" />
+                <solid android:color="@color/materialColorSurfaceContainerHigh" />
+            </shape>
+        </inset>
+    </item>
+</ripple>
