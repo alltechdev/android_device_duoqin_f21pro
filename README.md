@@ -51,7 +51,7 @@ checkouts of the [listed revisions](platform/ORIGINS.md).
 
 ```sh
 src=device/duoqin/f21pro/platform
-for project in frameworks/base packages/apps/Aperture packages/apps/DeskClock packages/apps/Dialer packages/apps/SetupWizard packages/apps/Launcher3 packages/apps/Messaging packages/apps/CarrierConfig external/drm_hwcomposer; do
+for project in frameworks/base packages/apps/Aperture packages/apps/Contacts packages/apps/DeskClock packages/apps/Dialer packages/apps/SetupWizard packages/apps/Launcher3 packages/apps/Messaging packages/apps/CarrierConfig external/drm_hwcomposer; do
     cp -R "$src/$project/." "$project/"
 done
 cp "$src/external/wpa_supplicant_8/hostapd/Android.bp.in" external/wpa_supplicant_8/hostapd/Android.bp

@@ -6,6 +6,7 @@
 | LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home, keypad navigation and TT9 setup on a fresh 4×4 layout |
 | LineageOS packages/apps/Aperture | 4114d9387aae5509534bee29776edbc934c64c24 | Use automatic video timing when no fixed frame rates are available |
 | LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. Restore D-pad Center in the compose field. |
+| LineageOS packages/apps/Contacts | 117939bb307da6953448ee26d08f65a2526862c9 | Make room for focused cards on Down release in portrait QuickContact. |
 | LineageOS packages/apps/DeskClock | 1ecb2d712df706066438973c82c2312695c5cb00 | D-pad Snooze and Dismiss confirmation, focus and key release handling |
 | LineageOS packages/apps/Dialer | f09a1cd566779c1aaee83a9e45ebae0b64addf87 | In-call dialpad focus, tone ownership and DTMF window metadata |
 | LineageOS packages/apps/SetupWizard | 9671c5aff0a14ff93e7b0200084e0fe72c444ff8 | Fit the portrait welcome screen to 480 × 640. Offer optional TT9 setup at completion, adapted from [Michal Brzozowski, DumberOS](https://github.com/DumberOS/android_packages_apps_SetupWizard/commit/dcc222682be66bd3403e1b984ed3e054b961e2e2). |
@@ -14,6 +15,7 @@
 | LineageOS external/wpa_supplicant_8 | 4d70ee052a9f65038a24ec7ea2f2bb3f92b17277 | Optional HT fallback for 2.4 GHz hotspots |
 
 Keep the [Android notices](NOTICE) and [hostapd license](COPYING.hostapd).
+The [Contacts notices](Contacts.NOTICE) accompany the Android Contacts app.
 The hostapd build file uses an extra .in suffix to avoid duplicate Soong modules.
 
 Credit goes to **Michal Brzozowski (miki151), DumberOS Trebuchet**, for
