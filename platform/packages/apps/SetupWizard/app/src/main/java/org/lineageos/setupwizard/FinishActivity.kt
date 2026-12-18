@@ -26,6 +26,7 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
+import android.view.ViewTreeObserver
 import android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_GESTURAL_OVERLAY
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
@@ -164,6 +165,30 @@ class FinishActivity : BaseSetupWizardActivity() {
         }
         val selected = SetupWizardApp.settingsBundle.getString(NAVIGATION_OPTION_KEY) ?: return true
         return selected == NAV_BAR_MODE_GESTURAL_OVERLAY
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val prompt = keyboardPrompt ?: return
+        if (finishState == FinishState.NONE && prompt.isShowing) {
+            outState.putBundle(KEY_PENDING_TT9, prompt.onSaveInstanceState())
+            for (choice in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) {
+                if (prompt.getButton(choice)?.isFocused == true) {
+                    outState.putInt(KEY_TT9_BUTTON, choice)
+                    break
+                }
+            }
+        }
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        val pending = savedInstanceState.getBundle(KEY_PENDING_TT9) ?: return
+        if (finishState != FinishState.NONE || keyboardPrompt != null) return
+        // A missing keyboard during recreation must not complete setup on the user's behalf.
+        if (SetupWizardUtils.hasLeanback(this) || keyboardIntent() == null) return
+        showKeyboardPrompt(pending)
+        restoreKeyboardFocus(savedInstanceState.getInt(KEY_TT9_BUTTON))
     }
 
     override fun onDestroy() {
@@ -387,13 +412,39 @@ class FinishActivity : BaseSetupWizardActivity() {
             completeReveal()
             return
         }
-        keyboardPrompt = AlertDialog.Builder(this)
+        showKeyboardPrompt()
+    }
+
+    private fun showKeyboardPrompt(pending: Bundle? = null) {
+        val prompt = AlertDialog.Builder(this)
             .setMessage(R.string.finish_tt9_prompt)
             .setPositiveButton(R.string.finish_tt9_setup) { _, _ -> completeReveal(true) }
             .setNegativeButton(R.string.finish_tt9_later) { _, _ -> completeReveal() }
             .setOnCancelListener { springBack() }
             .setOnDismissListener { keyboardPrompt = null }
-            .show()
+            .create()
+        if (pending == null) prompt.show() else prompt.onRestoreInstanceState(pending)
+        keyboardPrompt = prompt.takeIf { it.isShowing }
+    }
+
+    private fun restoreKeyboardFocus(choice: Int) {
+        if (choice != AlertDialog.BUTTON_POSITIVE && choice != AlertDialog.BUTTON_NEGATIVE) return
+        val prompt = keyboardPrompt ?: return
+        val button = prompt.getButton(choice) ?: return
+        // Dialog restores its hierarchy before show(). Wait for initial layout and default focus.
+        button.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    button.viewTreeObserver.removeOnPreDrawListener(this)
+                    if (keyboardPrompt === prompt && prompt.isShowing &&
+                        button.isShown && button.isEnabled && !button.isInTouchMode
+                    ) {
+                        button.requestFocus()
+                    }
+                    return true
+                }
+            }
+        )
     }
 
     private fun completeReveal(setup: Boolean = false) {
@@ -456,6 +507,8 @@ class FinishActivity : BaseSetupWizardActivity() {
 
     companion object {
         private const val TAG = "FinishActivity"
+        private const val KEY_PENDING_TT9 = "FinishActivity.pendingTT9"
+        private const val KEY_TT9_BUTTON = "FinishActivity.tt9Button"
 
         private const val MARK_CENTER_X = 256f / 512f
         private const val MARK_CENTER_Y = 128f / 260f
