@@ -11,7 +11,7 @@ Results from development builds. [Alpha releases](https://github.com/alltechdev/
 
 - Boot to Home, touchscreen, keypad and double-tap to wake
 - LTE data and connected outgoing calls on the 3/32
-- Incoming SMS and outgoing SMS submission on the 3/32
+- Sending and receiving SMS and picture MMS on the 3/32
 - 2.4 GHz Wi-Fi, WPA2 hotspot and Bluetooth LE data transfer
 - [Front and rear photos](camera/ORIGIN.md) in Aperture
 
@@ -22,7 +22,7 @@ Results from development builds. [Alpha releases](https://github.com/alltechdev/
 
 ### Not yet tested end to end
 
-- Two-way call audio, SMS receipt at the other end and MMS delivery
+- Two-way call audio
 - Video recording with sound and Bluetooth headset calls
 - Outdoor GPS navigation
 - Cellular service on the 4/64
