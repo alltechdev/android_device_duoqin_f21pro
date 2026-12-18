@@ -1,52 +1,30 @@
 # Qin F21 Pro
 
-LineageOS 24 (Android 17) boots to the launcher with
-[ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
+LineageOS 24 · Android 17 · [Kernel 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack)
 
-## Hardware status
+Both the **3/32** and **4/64** boot the same kernel and system images.
 
-[Alpha 12](https://github.com/alltechdev/android_device_duoqin_f21pro/releases/tag/f21pro-alpha12)
-requires an unlocked 3/32 with the USA 6.1.3 layout, stock DTBO and slot A.
-**Do not flash it on the 4/64.** The 4/64 test used its original boot verification metadata.
+- **3/32** · [Alpha 12 installation](https://github.com/alltechdev/android_device_duoqin_f21pro/releases/tag/f21pro-alpha12) uses the USA 6.1.3 layout, stock DTBO and slot A.
+- **4/64** · Tested with the phone’s existing DTBO and `vbmeta`. The full signed ZIP is unverified on this model.
 
-**Do not rely on Alpha 12 for calls.** A call can connect, but this build
-lacks the modem voice audio path.
+## Works
 
-Keep the phone on for alarms. Android found no power-off alarm receiver
-on either model.
+- Display, touchscreen, keypad and optional double-tap to wake
+- 2.4 GHz Wi-Fi and Bluetooth LE data transfer
+- [Front and rear photos](camera/ORIGIN.md)
+- LTE data, SMS, picture MMS and local hotspot on the 3/32
 
-Results below are from development builds.
+## Limitations
 
-### Works
+- Outgoing calls connect on the 3/32. Alpha 12 has no call audio.
+- Camera preview and video are slow. Colors can look warm.
+- WPA2 needs CCMP with protected management frames optional or off.
+- The 4/64 hotspot can fail to start.
 
-- Boot to Home, touchscreen and keypad
-- Double-tap to wake (off by default)
-- LTE data and outgoing call setup on the 3/32
-- Sending and receiving SMS and picture MMS on the 3/32
-- 2.4 GHz Wi-Fi on both models. WPA2 Personal requires CCMP and a network that
-  allows connections without protected management frames.
-- Local-only WPA2 hotspot on the 3/32
-- Bluetooth LE data transfer
-- [Front and rear photos](camera/ORIGIN.md) in Aperture
+## Not yet verified
 
-### Doesn't work reliably
-
-- On the 3/32, the modem failed to start on a development build, leaving the phone without service
-- On the 4/64, a failed hotspot start left Wi-Fi off
-- In one test, USB failed to reconnect after unplugging the 3/32. The cause is unknown.
-- In isolated tests, Clock calculated snooze deadlines up to 59.9 seconds early.
-  Actual alarm timing remains unverified.
-- Camera preview runs at about 3 fps on both models
-- Video is slow and colors can look too warm
-- GPS reports satellite status. No position fix indoors.
-
-### Not yet tested end to end
-
-- Two-way call audio
-- Standby and wake on battery power on both models
-- Internet tethering
-- Video recording with sound and Bluetooth headset calls
-- Outdoor GPS navigation
+- Outdoor GPS, battery standby and internet tethering
+- Bluetooth headset calls and video recording with sound
 - Cellular service on the 4/64
 
 ## Build inputs
