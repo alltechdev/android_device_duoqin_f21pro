@@ -9,6 +9,9 @@ LineageOS 24 (Android 17) boots to the launcher with
 requires an unlocked 3/32 with the USA 6.1.3 layout, stock DTBO and slot A.
 **Do not flash it on the 4/64.** The 4/64 test used its original boot verification metadata.
 
+**Do not rely on Alpha 12 for calls.** A call can connect, but this build
+lacks the modem voice audio path.
+
 Keep the phone on for alarms. Android found no power-off alarm receiver
 on either model.
 
@@ -18,7 +21,7 @@ Results below are from development builds.
 
 - Boot to Home, touchscreen and keypad
 - Double-tap to wake (off by default)
-- LTE data and connected outgoing calls on the 3/32
+- LTE data and outgoing call setup on the 3/32
 - Sending and receiving SMS and picture MMS on the 3/32
 - 2.4 GHz Wi-Fi on both models
 - Local-only WPA2 hotspot on the 3/32
