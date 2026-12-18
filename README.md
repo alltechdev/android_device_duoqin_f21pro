@@ -23,7 +23,8 @@ Results below are from development builds.
 - Double-tap to wake (off by default)
 - LTE data and outgoing call setup on the 3/32
 - Sending and receiving SMS and picture MMS on the 3/32
-- 2.4 GHz Wi-Fi on both models
+- 2.4 GHz Wi-Fi on both models. WPA2 Personal requires CCMP and a network that
+  allows connections without protected management frames.
 - Local-only WPA2 hotspot on the 3/32
 - Bluetooth LE data transfer
 - [Front and rear photos](camera/ORIGIN.md) in Aperture
@@ -32,6 +33,9 @@ Results below are from development builds.
 
 - On the 3/32, the modem failed to start on a development build, leaving the phone without service
 - On the 4/64, a failed hotspot start left Wi-Fi off
+- In one test, USB failed to reconnect after unplugging the 3/32. The cause is unknown.
+- In isolated tests, Clock calculated snooze deadlines up to 59.9 seconds early.
+  Actual alarm timing remains unverified.
 - Camera preview runs at about 3 fps on both models
 - Video is slow and colors can look too warm
 - GPS reports satellite status. No position fix indoors.
@@ -39,6 +43,7 @@ Results below are from development builds.
 ### Not yet tested end to end
 
 - Two-way call audio
+- Standby and wake on battery power on both models
 - Internet tethering
 - Video recording with sound and Bluetooth headset calls
 - Outdoor GPS navigation
