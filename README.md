@@ -16,12 +16,15 @@ Results below are from development builds.
 - Boot to Home, touchscreen, keypad and double-tap to wake
 - LTE data and connected outgoing calls on the 3/32
 - Sending and receiving SMS and picture MMS on the 3/32
-- 2.4 GHz Wi-Fi, WPA2 hotspot and Bluetooth LE data transfer
+- 2.4 GHz Wi-Fi on both models and WPA2 hotspot on the 3/32
+- Bluetooth LE data transfer
 - [Front and rear photos](camera/ORIGIN.md) in Aperture
 
 ### Doesn't work reliably
 
-- Camera preview and video are slow, and colors can look too warm
+- On the 4/64, a failed hotspot start left Wi-Fi off
+- Camera preview runs at about 3 fps on both models
+- Video is slow and colors can look too warm
 - GPS reports satellite status. No position fix indoors.
 
 ### Not yet tested end to end
