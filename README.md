@@ -5,7 +5,11 @@ LineageOS 24 (Android 17) boots to the launcher with
 
 ## Hardware status
 
-Results from development builds. [Alpha releases](https://github.com/alltechdev/android_device_duoqin_f21pro/releases) may differ.
+[Alpha 12](https://github.com/alltechdev/android_device_duoqin_f21pro/releases/tag/f21pro-alpha12)
+requires an unlocked 3/32 with the USA 6.1.3 layout, stock DTBO and slot A.
+**Do not flash it on the 4/64.** The 4/64 test used its original boot verification metadata.
+
+Results below are from development builds.
 
 ### Works
 
@@ -55,6 +59,9 @@ lunch lineage_f21pro-cp2a-userdebug
 ```
 
 ## Keypad
+
+Hold 8 for volume up or 0 for volume down. If the first hold opens the
+volume panel, hold again while it’s visible.
 
 On Home, press a digit, star or hash to open Dialer with that key entered.
 End returns Home from apps and Overview, then sleeps on Home.
