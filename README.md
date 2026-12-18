@@ -13,7 +13,8 @@ Results below are from development builds.
 
 ### Works
 
-- Boot to Home, touchscreen, keypad and double-tap to wake
+- Boot to Home, touchscreen and keypad
+- Double-tap to wake (off by default)
 - LTE data and connected outgoing calls on the 3/32
 - Sending and receiving SMS and picture MMS on the 3/32
 - 2.4 GHz Wi-Fi on both models and WPA2 hotspot on the 3/32
@@ -22,6 +23,7 @@ Results below are from development builds.
 
 ### Doesn't work reliably
 
+- On the 3/32, the modem failed to start on a development build, leaving the phone without service
 - On the 4/64, a failed hotspot start left Wi-Fi off
 - Camera preview runs at about 3 fps on both models
 - Video is slow and colors can look too warm
