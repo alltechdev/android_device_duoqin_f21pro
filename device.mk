@@ -16,6 +16,7 @@ AB_OTA_PARTITIONS := boot product system vendor vbmeta vbmeta_system vbmeta_vend
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
 
 DEVICE_PACKAGE_OVERLAYS += device/duoqin/f21pro/overlay
+PRODUCT_PACKAGES += F21PowerProfileOverlay
 
 PRODUCT_VENDOR_PROPERTIES += ro.sf.lcd_density=208
 
