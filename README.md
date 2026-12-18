@@ -20,7 +20,8 @@ Results below are from development builds.
 - Double-tap to wake (off by default)
 - LTE data and connected outgoing calls on the 3/32
 - Sending and receiving SMS and picture MMS on the 3/32
-- 2.4 GHz Wi-Fi on both models and WPA2 hotspot on the 3/32
+- 2.4 GHz Wi-Fi on both models
+- Local-only WPA2 hotspot on the 3/32
 - Bluetooth LE data transfer
 - [Front and rear photos](camera/ORIGIN.md) in Aperture
 
@@ -35,6 +36,7 @@ Results below are from development builds.
 ### Not yet tested end to end
 
 - Two-way call audio
+- Internet tethering
 - Video recording with sound and Bluetooth headset calls
 - Outdoor GPS navigation
 - Cellular service on the 4/64
