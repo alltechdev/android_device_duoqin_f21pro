@@ -4,8 +4,7 @@ LineageOS 24 · Android 17 · [Kernel 6.18.39](https://github.com/alltechdev/and
 
 Both the **3/32** and **4/64** boot the same kernel and system images.
 
-- **3/32** · [Alpha 12 installation](https://github.com/alltechdev/android_device_duoqin_f21pro/releases/tag/f21pro-alpha12) uses the USA 6.1.3 layout, stock DTBO and slot A.
-- **4/64** · Tested with the phone’s existing DTBO and `vbmeta`. The full signed ZIP is unverified on this model.
+[Downloads and installation](https://github.com/alltechdev/android_device_duoqin_f21pro/releases) · USA 6.1.3 layout, stock DTBO, slot A.
 
 ## Works
 
@@ -16,7 +15,7 @@ Both the **3/32** and **4/64** boot the same kernel and system images.
 
 ## Limitations
 
-- Outgoing calls connect on the 3/32. Alpha 12 has no call audio.
+- Calls connect on the 3/32. Call audio is unavailable.
 - Camera preview and video are slow. Colors can look warm.
 - WPA2 needs CCMP with protected management frames optional or off.
 - The 4/64 hotspot can fail to start.
