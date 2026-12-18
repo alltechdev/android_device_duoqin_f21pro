@@ -133,6 +133,7 @@ public class AlarmActivity extends BaseActivity
     private AlarmInstance mAlarmInstance;
     private boolean mAlarmHandled;
     private AlarmVolumeButtonBehavior mVolumeBehavior;
+    private KeyEvent mShortcutDown;
     private int mCurrentHourColor;
     private boolean mReceiverRegistered;
     /** Whether the AlarmService is currently bound */
@@ -273,6 +274,7 @@ public class AlarmActivity extends BaseActivity
 
     @Override
     protected void onPause() {
+        mShortcutDown = null;
         mKeypadChoice = null;
         super.onPause();
 
@@ -318,6 +320,7 @@ public class AlarmActivity extends BaseActivity
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (!hasFocus) {
+            mShortcutDown = null;
             mKeypadChoice = null;
         }
     }
@@ -363,27 +366,41 @@ public class AlarmActivity extends BaseActivity
 
         final int keyCode = keyEvent.getKeyCode();
         switch (keyCode) {
-            // Volume keys and camera keys dismiss the alarm.
+            // Only confirm a shortcut whose press reached this alarm window.
             case KeyEvent.KEYCODE_VOLUME_UP:
             case KeyEvent.KEYCODE_VOLUME_DOWN:
             case KeyEvent.KEYCODE_VOLUME_MUTE:
             case KeyEvent.KEYCODE_HEADSETHOOK:
             case KeyEvent.KEYCODE_CAMERA:
             case KeyEvent.KEYCODE_FOCUS:
-                if (!mAlarmHandled) {
-                    switch (mVolumeBehavior) {
-                        case SNOOZE:
-                            if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
-                                snooze();
-                            }
-                            return true;
-                        case DISMISS:
-                            if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
-                                dismiss();
-                            }
-                            return true;
+                if (mAlarmHandled || mVolumeBehavior == AlarmVolumeButtonBehavior.NOTHING) {
+                    mShortcutDown = null;
+                    break;
+                }
+                if (keyEvent.isCanceled() || !hasWindowFocus()) {
+                    mShortcutDown = null;
+                    return true;
+                }
+                if (keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (keyEvent.getRepeatCount() == 0) {
+                        // The dispatcher recycles its copy after this call.
+                        mShortcutDown = new KeyEvent(keyEvent);
+                    }
+                    return true;
+                }
+                final KeyEvent down = mShortcutDown;
+                mShortcutDown = null;
+                if (down != null && keyEvent.getAction() == KeyEvent.ACTION_UP
+                        && down.getKeyCode() == keyCode
+                        && down.getDeviceId() == keyEvent.getDeviceId()
+                        && down.getDownTime() == keyEvent.getDownTime()) {
+                    if (mVolumeBehavior == AlarmVolumeButtonBehavior.SNOOZE) {
+                        snooze();
+                    } else if (mVolumeBehavior == AlarmVolumeButtonBehavior.DISMISS) {
+                        dismiss();
                     }
                 }
+                return true;
         }
         return super.dispatchKeyEvent(keyEvent);
     }
