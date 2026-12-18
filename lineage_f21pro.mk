@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 $(call inherit-product, device/duoqin/f21pro/device.mk)
+
+# Generate the LineageOS boot animation at panel resolution.
+TARGET_SCREEN_WIDTH := 480
+TARGET_SCREEN_HEIGHT := 640
+
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 PRODUCT_NAME := lineage_f21pro
