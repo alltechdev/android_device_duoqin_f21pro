@@ -3,23 +3,29 @@
 LineageOS 24 (Android 17) boots to the launcher with
 [ACK 6.18.39](https://github.com/alltechdev/android_kernel_duoqin_mt6761-ack).
 
-LTE data, IMS registration and outgoing calls have worked on the test
-phone. LTE registration remains intermittent. Two-way audio, incoming
-calls and message delivery still need verification.
+## Hardware status
 
-The phone joined open and WPA2 Personal networks on 2.4 GHz. WPA2
-passed file transfers in both directions. A 2.4 GHz WPA2 local-only hotspot
-also passed transfers in both directions. Bluetooth LE passed discovery,
-reconnection and data exchange while Wi-Fi was active. Classic Bluetooth
-audio and suspend remain under test.
+Results from development builds. [Alpha releases](https://github.com/alltechdev/android_device_duoqin_f21pro/releases) may differ.
 
-Aperture saves rear (2592 × 1944) and front (1600 × 1200) photos.
-Camera2 also supports 1280 × 720 preview and 2560 × 1920 rear JPEGs.
-Silent 720p clips recorded at about 2 fps. Preview is slow. Video with
-audio and flash remain unverified.
-See the [camera provider notes](camera/ORIGIN.md) for app compatibility.
+### Works
 
-GNSS reports satellite status. A position fix remains unverified.
+- Boot to Home, touchscreen, keypad and double-tap to wake
+- LTE data, outgoing call setup and incoming SMS on the 3/32
+- 2.4 GHz Wi-Fi, WPA2 hotspot and Bluetooth LE data transfer
+- [Front and rear photos](camera/ORIGIN.md) in Aperture
+
+### Doesn't work reliably
+
+- LTE registration is intermittent
+- Camera preview and video are slow, and colors can look too warm
+- GPS reports satellite status. No position fix indoors.
+
+### Not yet tested end to end
+
+- Two-way call audio, outgoing SMS delivery and MMS
+- Video recording with sound and Bluetooth headset calls
+- Outdoor GPS navigation
+- Cellular service on the 4/64
 
 ## Build inputs
 
