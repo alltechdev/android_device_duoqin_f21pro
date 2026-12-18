@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- F21 portrait. Preserve the three existing controller targets and selection
+     icons. Give each caption a third of the row and room to wrap. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="?android:attr/listPreferredItemPaddingStart"
+        android:paddingVertical="@dimen/settingslib_illustration_padding"
+        android:contentDescription="@string/color_contrast_preview">
+        <include layout="@layout/accessibility_color_contrast_preview" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+
+        <LinearLayout
+            android:id="@id/contrast_button_default"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingVertical="4dp"
+            android:paddingHorizontal="2dp"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+
+            <FrameLayout
+                android:layout_width="@dimen/contrast_button_total_size"
+                android:layout_height="@dimen/contrast_button_total_size"
+                android:background="@drawable/accessibility_contrast_button_background">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_contrast_standard" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/contrast_button_text_spacing"
+                android:gravity="center_horizontal"
+                android:singleLine="false"
+                android:text="@string/contrast_default"
+                android:textColor="@color/materialColorOnSurface"
+                android:textSize="@dimen/contrast_button_text_size" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@id/contrast_button_medium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingVertical="4dp"
+            android:paddingHorizontal="2dp"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+
+            <FrameLayout
+                android:layout_width="@dimen/contrast_button_total_size"
+                android:layout_height="@dimen/contrast_button_total_size"
+                android:background="@drawable/accessibility_contrast_button_background">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_contrast_medium" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/contrast_button_text_spacing"
+                android:gravity="center_horizontal"
+                android:singleLine="false"
+                android:text="@string/contrast_medium"
+                android:textColor="@color/materialColorOnSurface"
+                android:textSize="@dimen/contrast_button_text_size" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@id/contrast_button_high"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingVertical="4dp"
+            android:paddingHorizontal="2dp"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+
+            <FrameLayout
+                android:layout_width="@dimen/contrast_button_total_size"
+                android:layout_height="@dimen/contrast_button_total_size"
+                android:background="@drawable/accessibility_contrast_button_background">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_contrast_high" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/contrast_button_text_spacing"
+                android:gravity="center_horizontal"
+                android:singleLine="false"
+                android:text="@string/contrast_high"
+                android:textColor="@color/materialColorOnSurface"
+                android:textSize="@dimen/contrast_button_text_size" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
