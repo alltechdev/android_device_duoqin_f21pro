@@ -1984,13 +1984,41 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void restoreHotseatFocus(@Nullable ItemInfo origin) {
+        if (!requestHotseatItemFocus(origin)) {
+            getHotseat().requestFocus(View.FOCUS_UP);
+        }
+    }
+
+    private boolean requestHotseatItemFocus(@Nullable ItemInfo origin) {
         // The dock can change while All Apps is open. Match the current direct child.
         var icons = getHotseat().getShortcutsAndWidgets();
         View child = origin == null ? null : icons.findViewWithTag(origin);
-        if (child == null || child.getParent() != icons || child.getTag() != origin
-                || !child.isShown() || !child.isEnabled() || !child.requestFocus(View.FOCUS_UP)) {
-            getHotseat().requestFocus(View.FOCUS_UP);
+        return child != null && child.getParent() == icons && child.getTag() == origin
+                && child.isShown() && child.isEnabled() && child.requestFocus(View.FOCUS_UP);
+    }
+
+    // Capture the keypad origin before onStateSetStart clears it. Back keeps the normal
+    // focus policy if the icon disappears or a different view takes over the window.
+    @Nullable
+    Runnable getHotseatBackAction() {
+        ItemInfo origin = mHotseatReturnItem;
+        if (origin == null || !mStateManager.isInStableState(ALL_APPS)
+                || mStateManager.isInTransition() || !hasBeenResumed() || !hasWindowFocus()
+                || mAppsView.isInTouchMode() || !mAppsView.getSearchUiManager().isSearchQueryEmpty()) {
+            return null;
         }
+        var apps = mAppsView.getActiveRecyclerView();
+        if (apps == null || apps.getFocusedChild() == null) {
+            return null;
+        }
+        return () -> {
+            if (mStateManager.isInStableState(NORMAL) && hasBeenResumed() && hasWindowFocus()
+                    && !mAppsView.isInTouchMode() && !mDragController.isDragging()
+                    && getTopOpenViewWithType(this,
+                            AbstractFloatingView.TYPE_ALL & ~AbstractFloatingView.TYPE_LISTENER) == null) {
+                requestHotseatItemFocus(origin);
+            }
+        };
     }
 
     @Override
