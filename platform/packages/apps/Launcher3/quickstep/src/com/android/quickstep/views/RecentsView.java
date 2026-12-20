@@ -132,7 +132,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.graphics.ColorUtils;
-import androidx.core.view.ViewKt;
 import androidx.dynamicanimation.animation.SpringAnimation;
 
 import com.android.internal.jank.Cuj;
@@ -3673,6 +3672,10 @@ public abstract class RecentsView<
     @Override
     public void setVisibility(int visibility) {
         super.setVisibility(visibility);
+        // The empty message is a sibling. Alpha alone leaves it in Home's focus search.
+        if (mEmptyRecentsMessageView != null && mShowEmptyMessage) {
+            mEmptyRecentsMessageView.setVisibility(visibility);
+        }
         if (mActionsView != null) {
             mActionsView.updateHiddenFlags(HIDDEN_NO_RECENTS, visibility != VISIBLE);
             if (visibility != VISIBLE) {
@@ -3820,7 +3823,7 @@ public abstract class RecentsView<
         }
         mShowEmptyMessage = isEmpty;
         if (mEmptyRecentsMessageView != null) {
-            ViewKt.setVisible(mEmptyRecentsMessageView, isEmpty);
+            mEmptyRecentsMessageView.setVisibility(isEmpty ? getVisibility() : GONE);
         } else {
             setContentDescription(isEmpty ? mEmptyMessage : "");
             setFocusable(isEmpty);
