@@ -112,6 +112,7 @@ PRODUCT_PACKAGES += android.hardware.thermal-service.f21pro
 
 PRODUCT_PACKAGES += android.hardware.sensors-service.multihal sensors.f21pro
 PRODUCT_COPY_FILES += device/duoqin/f21pro/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
+PRODUCT_COPY_FILES += device/duoqin/f21pro/sensors/availability.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/f21-sensor-availability.xml
 PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.sensor.light.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.light.xml
 PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml
 
