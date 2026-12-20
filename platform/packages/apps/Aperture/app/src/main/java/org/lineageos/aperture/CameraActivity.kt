@@ -2044,7 +2044,10 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
 
         when (gestureAction) {
             GestureAction.SHUTTER -> {
-                if (viewModel.cameraMode.value != CameraMode.QR
+                // Photo uses release alone. Video still needs its paired release to stop.
+                val mode = viewModel.cameraMode.value
+                if (mode != CameraMode.QR
+                    && (mode != CameraMode.PHOTO || event?.isCanceled == false)
                     && viewModel.isShutterButtonEnabled.value
                 ) {
                     shutterButton.performClick()
@@ -2066,7 +2069,7 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
 
             GestureAction.DEFAULT -> {
                 if (hardwareKey.supportsDefault) {
-                    super.onKeyDown(keyCode, event)
+                    super.onKeyUp(keyCode, event)
                 } else {
                     Log.wtf(
                         LOG_TAG,
