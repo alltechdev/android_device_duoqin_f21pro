@@ -23,6 +23,7 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.text.TextUtils;
+import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -121,6 +122,7 @@ public class MainSearchController implements SearchBarListener {
     this.fab = fab;
     this.toolbar = toolbar;
     this.fragmentContainer = fragmentContainer;
+    fragmentContainer.addOnUnhandledKeyEventListener((view, event) -> typeDigit(event));
 
     dialpadFragment = (DialpadFragment) activity.getSupportFragmentManager()
             .findFragmentByTag(DIALPAD_FRAGMENT_TAG);
@@ -268,6 +270,42 @@ public class MainSearchController implements SearchBarListener {
             != Configuration.ORIENTATION_LANDSCAPE) {
       ((ViewGroup) fragmentContainer).setDescendantFocusability(focusability);
     }
+  }
+
+  /**
+   * Types a keypad digit, star or pound that no view took, opening the dialpad first if needed.
+   *
+   * <p>The number field takes these keys itself, but only while it has focus. This never calls.
+   */
+  private boolean typeDigit(KeyEvent event) {
+    int keyCode = event.getKeyCode();
+    boolean isDigit =
+        (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9)
+            || keyCode == KeyEvent.KEYCODE_STAR
+            || keyCode == KeyEvent.KEYCODE_POUND;
+    if (!isDigit || event.getAction() != KeyEvent.ACTION_DOWN || !event.hasNoModifiers()) {
+      return false;
+    }
+
+    if (!isDialpadVisible()) {
+      // Text search and voicemail alerts hide the button. A dialpad that is added but not visible
+      // here is still sliding out or is asking about the current call.
+      boolean isDialpadBusy =
+          dialpadFragment != null && dialpadFragment.isAdded() && !dialpadFragment.isHidden();
+      if (fab.isOrWillBeHidden()
+          || isDialpadBusy
+          || event.getRepeatCount() != 0
+          || !activity.isSafeToCommitTransactions()) {
+        return false;
+      }
+      // The same path as a tap, which also leaves multiselect.
+      fab.callOnClick();
+      activity.getSupportFragmentManager().executePendingTransactions();
+      if (!isDialpadVisible()) {
+        return true;
+      }
+    }
+    return dialpadFragment.getDigitsWidget().onKeyDown(keyCode, event);
   }
 
   private void hideBottomNav() {
