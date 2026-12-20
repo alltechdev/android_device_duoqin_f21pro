@@ -1386,11 +1386,14 @@ bool ExternalCameraDeviceSession::isSupported(
     // Assume we can convert any V4L2 format to any of supported output format for now, i.e.
     // ignoring v4l2Fmt.fourcc for now. Might need more subtle check if we support more v4l format
     // in the futrue.
+    const auto scaledFormat = fmt == PixelFormat::BLOB ? f21::ScaleFormat::Jpeg
+            : fmt == PixelFormat::YCBCR_420_888 ? f21::ScaleFormat::FlexibleYuv
+            : f21::ScaleFormat::Other;
     for (const auto& v4l2Fmt : supportedFormats) {
         if ((width == v4l2Fmt.width && height == v4l2Fmt.height) ||
             (fmt != PixelFormat::Y16 &&
              f21::canScale(v4l2Fmt.width, v4l2Fmt.height, width, height,
-                           fmt == PixelFormat::BLOB))) {
+                           scaledFormat))) {
             return true;
         }
     }

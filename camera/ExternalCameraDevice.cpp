@@ -795,8 +795,11 @@ status_t ExternalCameraDevice::initOutputCharsKeysByFormat(
         if (fourcc != V4L2_PIX_FMT_MJPEG || minFrameDurations.empty()) continue;
         for (size_t i = 0; i < halFormats.size(); ++i) {
             const auto format = halFormats[i];
-            if (!f21::canScale(src.width, src.height, size.width, size.height,
-                               format == HAL_PIXEL_FORMAT_BLOB)) continue;
+            const auto scaledFormat = format == HAL_PIXEL_FORMAT_BLOB ? f21::ScaleFormat::Jpeg
+                    : format == HAL_PIXEL_FORMAT_YCbCr_420_888 ? f21::ScaleFormat::FlexibleYuv
+                    : f21::ScaleFormat::Other;
+            if (!f21::canScale(src.width, src.height, size.width, size.height, scaledFormat))
+                continue;
             streamConfigurations.insert(streamConfigurations.end(),
                     {format, size.width, size.height, streamConfigTag});
             minFrameDurations.insert(minFrameDurations.end(),

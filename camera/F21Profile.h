@@ -186,19 +186,23 @@ inline int waitForFrame(int fd, const std::atomic<unsigned>& cancelling,
     return -ECANCELED;
 }
 
-struct Size { int32_t width, height; };
+enum class ScaleFormat { Jpeg, FlexibleYuv, Other };
+struct Size { int32_t width, height; bool flexibleYuvOnly = false; };
 inline constexpr Size scaled[] = {
         {320, 240}, {640, 480}, {800, 600}, {1280, 720}, {1280, 960}, {2560, 1920},
+        {960, 720, true}, {1440, 1080, true}, {1920, 1080, true},
+        {1920, 1440, true}, {2560, 1440, true},
 };
 
 // The provider always captures the full sensor. The 16:9 stream uses the
 // session's vertical center crop before scaling to the recorder surface.
-inline bool canScale(int32_t w, int32_t h, int32_t ow, int32_t oh, bool jpeg) {
+inline bool canScale(int32_t w, int32_t h, int32_t ow, int32_t oh, ScaleFormat format) {
     if (ow >= w || oh >= h || int64_t(w) * 3 != int64_t(h) * 4) return false;
     for (auto s : scaled) {
         if (s.width != ow || s.height != oh) continue;
-        if (ow == 1280 && oh == 720) return !jpeg;
-        if (ow == 2560 && oh == 1920) return jpeg;
+        if (s.flexibleYuvOnly) return format == ScaleFormat::FlexibleYuv;
+        if (ow == 1280 && oh == 720) return format != ScaleFormat::Jpeg;
+        if (ow == 2560 && oh == 1920) return format != ScaleFormat::Other;
         return true;
     }
     return false;
