@@ -3458,7 +3458,7 @@ public abstract class RecentsView<
             return false;
         }
         final int newPageUnbound = getNextPageInternal(delta, direction, cycle);
-        if (!cycle && (newPageUnbound < 0 || newPageUnbound > pageCount)) {
+        if (!cycle && (newPageUnbound < 0 || newPageUnbound >= pageCount)) {
             return false;
         }
         final int newPage = (newPageUnbound + pageCount) % pageCount;
