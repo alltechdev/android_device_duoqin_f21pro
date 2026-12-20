@@ -12,6 +12,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.display.DisplayManager;
 import android.os.Trace;
@@ -43,6 +44,8 @@ import com.android.contacts.compat.EdgeEffectCompat;
 import com.android.contacts.quickcontact.ExpandingEntryCardView;
 import com.android.contacts.test.NeededForReflection;
 import com.android.contacts.util.SchedulingUtils;
+
+import java.util.ArrayList;
 
 /**
  * A custom {@link ViewGroup} that operates similarly to a {@link ScrollView}, except with multiple
@@ -732,6 +735,36 @@ public class MultiShrinkScroller extends FrameLayout {
         }
     }
 
+    // The entrance runs after card layout. A square photo can leave less than one
+    // action visible. Finish the same animation at the normal compact header only
+    // when that makes the first clipped action fit. Leave photo expansion alone.
+    private int getEntryRevealDistance() {
+        if (mIsTwoPanel || !mIsOpenContactSquare || getHeight() <= getWidth()
+                || getToolbarHeight() != mMaximumHeaderHeight
+                || getToolbarHeight() <= getHeight() / 2 || mScrollView.getScrollY() != 0
+                || getOverflowingChildViewSize() <= 0) {
+            return 0;
+        }
+        final int space = getHeight() - getToolbarHeight();
+        final ArrayList<View> actions = new ArrayList<>();
+        mScrollViewChild.addFocusables(actions, View.FOCUS_DOWN, View.FOCUSABLES_ALL);
+        for (View action : actions) {
+            if (action instanceof ExpandingEntryCardView.EntryView && action.isClickable()) {
+                final Rect bounds = new Rect();
+                action.getDrawingRect(bounds);
+                mScrollView.offsetDescendantRectToMyCoords(action, bounds);
+                final int compact = Math.max(mIntermediateHeaderHeight,
+                        getFullyCompressedHeaderHeight());
+                if (bounds.top < space && bounds.bottom > space
+                        && bounds.bottom <= getHeight() - compact) {
+                    return getToolbarHeight() - compact;
+                }
+                break;
+            }
+        }
+        return 0;
+    }
+
     /**
      * @param scrollToCurrentPosition if true, will scroll from the bottom of the screen to the
      * current position. Otherwise, will scroll from the bottom of the screen to the top of the
@@ -744,7 +777,7 @@ public class MultiShrinkScroller extends FrameLayout {
         final Interpolator interpolator = AnimationUtils.loadInterpolator(getContext(),
                 android.R.interpolator.linear_out_slow_in);
         final int desiredValue = currentPosition + (scrollToCurrentPosition ? currentPosition
-                : getTransparentViewHeight());
+                : getTransparentViewHeight() + getEntryRevealDistance());
         final ObjectAnimator animator = ObjectAnimator.ofInt(this, "scroll", bottomScrollPosition,
                 desiredValue);
         animator.setInterpolator(interpolator);
