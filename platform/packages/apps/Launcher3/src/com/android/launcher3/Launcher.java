@@ -572,7 +572,9 @@ public class Launcher extends StatefulActivity<LauncherState>
 
             @Override
             public void onBackInvoked() {
-                onStateBack();
+                if (!returnFromWidgetControls()) {
+                    onStateBack();
+                }
             }
 
             @Override
@@ -586,6 +588,27 @@ public class Launcher extends StatefulActivity<LauncherState>
                 Launcher.this.onBackCancelled();
             }
         };
+    }
+
+    // The F21 keypad has Center to enter a widget, but no Escape to leave it.
+    // Only handle committed Back after overlays and custom handlers have declined.
+    private boolean returnFromWidgetControls() {
+        if (!mStateManager.isInStableState(NORMAL) || !hasBeenResumed() || !hasWindowFocus()
+                || mWorkspace == null || mWorkspace.isInTouchMode()
+                || AbstractFloatingView.getTopOpenView(this) != null) {
+            return false;
+        }
+        View view = mWorkspace;
+        while (view instanceof ViewGroup group && group.getFocusedChild() != null) {
+            if (group instanceof LauncherAppWidgetHostView
+                    && !(group instanceof PendingAppWidgetHostView)
+                    && group.getDescendantFocusability() == ViewGroup.FOCUS_BEFORE_DESCENDANTS
+                    && group.isSelected() && group.isEnabled() && group.isFocusable()) {
+                return group.requestFocus() && group.isFocused();
+            }
+            view = group.getFocusedChild();
+        }
+        return false;
     }
 
     protected LauncherOverlayManager getDefaultOverlay() {

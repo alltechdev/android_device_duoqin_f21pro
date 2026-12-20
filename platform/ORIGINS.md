@@ -3,7 +3,7 @@
 | Project | Base revision | F21 changes |
 | --- | --- | --- |
 | LineageOS frameworks/base | abe81da4adf8515555ddc06716df3518fe88a22d | End key policy, tests, tap wake migration, Power HAL reconnect and paginated Quick Settings focus. Handle volume shortcuts, exclude in-call DTMF and link portrait notification footer controls. |
-| LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home, keypad navigation and TT9 setup on a fresh 4×4 layout |
+| LineageOS Launcher3 | cdbaf5ab58de2cd776730e69ce782831026eaf3d | Compact Home, keypad navigation and TT9 setup on a fresh 4×4 layout. In keypad mode, Back returns focus from a widget control to its widget. |
 | LineageOS packages/apps/Aperture | 4114d9387aae5509534bee29776edbc934c64c24 | Use automatic video timing when fixed rates are unavailable. Ignore canceled photo key releases and forward default key-up events. |
 | LineageOS packages/apps/Messaging | fdd09215cc9fde3d3d380c92797a9ab6895cc29f | Preserve SMS errors and MMS download status. Label expired MMS in conversations. Restore D-pad Center in the compose field. |
 | LineageOS packages/apps/Contacts | 117939bb307da6953448ee26d08f65a2526862c9 | Make room for focused cards on Down release in portrait QuickContact. |
