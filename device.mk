@@ -50,7 +50,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
     frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml
 
-PRODUCT_PACKAGES += F21TraditionalT9
+PRODUCT_PACKAGES += TT9
 
 PRODUCT_PACKAGES += F21WifiOverlay f21-wifi-nvram wpa_supplicant f21-wpa_supplicant.conf
 PRODUCT_PACKAGES += hostapd
