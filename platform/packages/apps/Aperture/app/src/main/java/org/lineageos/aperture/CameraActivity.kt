@@ -463,9 +463,12 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
             // Reset exposure level to 0 EV
             viewModel.setExposureCompensationLevel(0.5f)
 
-            exposureLevel.isVisible = true
-            handler.removeMessages(MSG_HIDE_EXPOSURE_SLIDER)
-            handler.sendMessageDelayed(handler.obtainMessage(MSG_HIDE_EXPOSURE_SLIDER), 2000)
+            // A fixed exposure range cannot respond to slider input.
+            if (exposureLevel.steps > 0) {
+                exposureLevel.isVisible = true
+                handler.removeMessages(MSG_HIDE_EXPOSURE_SLIDER)
+                handler.sendMessageDelayed(handler.obtainMessage(MSG_HIDE_EXPOSURE_SLIDER), 2000)
+            }
 
             secondaryTopBarLayout.slideDown()
         }
@@ -1150,6 +1153,10 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
         launch {
             viewModel.exposureCompensationRangeToLevel.collectLatest { (range, level) ->
                 exposureLevel.steps = range.endInclusive - range.start
+                if (exposureLevel.steps <= 0) {
+                    handler.removeMessages(MSG_HIDE_EXPOSURE_SLIDER)
+                    exposureLevel.isVisible = false
+                }
                 exposureLevel.progress = level
                 exposureLevel.textFormatter = {
                     val ev = Int.mapToRange(range, it)
