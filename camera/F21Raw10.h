@@ -215,16 +215,45 @@ using Transfer = Curves;
 #else
 using Transfer = Daylight;
 #endif
-inline const Transfer* daylightFor(uint32_t format, size_t width, size_t height) {
-    // Fixed D65 gain ratios from the matching stock SP5508 / SP2507
-    // reference records (scenarios 0 and 2). Hardware AE stays linear.
-    if (format == V4L2_PIX_FMT_SGRBG10P && width == 2592 && height == 1944) {
-        static const Transfer rear(790, 512, 641);
-        return &rear;
+// Stable Camera2 AWB values. OFF retains the original fixed D65 transfer.
+// AUTO is a separate algorithm and is not implemented by the preset table.
+enum class WhiteBalance : uint8_t {
+    Off = 0, Incandescent = 2, Fluorescent, WarmFluorescent, Daylight,
+    CloudyDaylight, Twilight, Shade
+};
+
+inline constexpr bool supportedWhiteBalance(uint8_t mode) {
+    return mode == 0 || (mode >= 2 && mode <= 8);
+}
+
+template <unsigned RearR, unsigned RearB, unsigned FrontR, unsigned FrontB>
+inline const Transfer* fixedWhiteBalance(bool rear) {
+    // Each immutable curve is constructed only when that lens and preset
+    // are requested. Concurrent and offline sessions share no mutable state.
+    if (rear) {
+        static const Transfer curve(RearR, 512, RearB);
+        return &curve;
     }
-    if (format == V4L2_PIX_FMT_SBGGR10P && width == 1600 && height == 1200) {
-        static const Transfer front(798, 512, 609);
-        return &front;
+    static const Transfer curve(FrontR, 512, FrontB);
+    return &curve;
+}
+
+inline const Transfer* daylightFor(uint32_t format, size_t width, size_t height,
+                                   WhiteBalance mode = WhiteBalance::Off) {
+    const bool rear = format == V4L2_PIX_FMT_SGRBG10P && width == 2592 && height == 1944;
+    const bool front = format == V4L2_PIX_FMT_SBGGR10P && width == 1600 && height == 1200;
+    if (!rear && !front) return nullptr;
+    // SP5508 and SP2507/OV02B10 NVRAM default preset gains, indexed through
+    // the stock HAL's Camera2-to-3A mapping. Green is unity (512).
+    switch (mode) {
+        case WhiteBalance::Off:             return fixedWhiteBalance<790,641,798,609>(rear);
+        case WhiteBalance::Incandescent:    return fixedWhiteBalance<499,1092,499,961>(rear);
+        case WhiteBalance::Fluorescent:     return fixedWhiteBalance<728,817,718,769>(rear);
+        case WhiteBalance::WarmFluorescent: return fixedWhiteBalance<531,1156,526,1019>(rear);
+        case WhiteBalance::Daylight:        return fixedWhiteBalance<772,673,806,623>(rear);
+        case WhiteBalance::CloudyDaylight:  return fixedWhiteBalance<823,627,893,568>(rear);
+        case WhiteBalance::Twilight:        return fixedWhiteBalance<665,795,661,745>(rear);
+        case WhiteBalance::Shade:           return fixedWhiteBalance<878,584,958,533>(rear);
     }
     return nullptr;
 }
@@ -293,7 +322,8 @@ inline void convert(size_t width, const uint16_t* a, const uint16_t* b,
 // Caller owns distinct I420 planes allocated for width x height at these strides.
 inline int toI420(uint32_t format, const uint8_t* raw, size_t bytes,
                   size_t width, size_t height, uint8_t* y, size_t ys,
-                  uint8_t* u, uint8_t* v, size_t cs, bool subtractBlack = false) {
+                  uint8_t* u, uint8_t* v, size_t cs, bool subtractBlack = false,
+                  raw10::WhiteBalance wb = raw10::WhiteBalance::Off) {
     const int red = redIndex(format);
     if (red < 0 || !raw || !y || !u || !v ||
         width < 4 || width > 8192 || width % 4 ||
@@ -312,7 +342,8 @@ inline int toI420(uint32_t format, const uint8_t* raw, size_t bytes,
                                             raw10::convert<2>, raw10::convert<3>};
     auto convert = converters[red];
     // Preserve the explicit pedestal-only experiment without double correction.
-    const auto* daylight = subtractBlack ? nullptr : raw10::daylightFor(format, width, height);
+    const auto* daylight = subtractBlack ? nullptr : raw10::daylightFor(format, width, height, wb);
+    if (!daylight && wb != raw10::WhiteBalance::Off) return -1;
     raw10::unpack(raw, line(0), width, subtractBlack);
     for (size_t j = 0; j < height; j += 2) {
         raw10::unpack(raw + (j+1)*stride, line(j+1), width, subtractBlack);

@@ -780,7 +780,7 @@ status_t fillCaptureResultCommon(CameraMetadata& md, nsecs_t timestamp,
     // The request carries its own measured AE state through offline handoff.
     const uint8_t off = 0;
     UPDATE(md, ANDROID_CONTROL_AF_MODE, &off, 1);
-    UPDATE(md, ANDROID_CONTROL_AWB_MODE, &off, 1);
+    // The selected fixed preset is carried by the request and reported unchanged.
     UPDATE(md, ANDROID_CONTROL_AE_ANTIBANDING_MODE, &off, 1);
 
     const uint8_t ae_lock = ANDROID_CONTROL_AE_LOCK_OFF;

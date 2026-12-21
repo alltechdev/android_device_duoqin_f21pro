@@ -589,6 +589,13 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
     };
     if (!readMode(ANDROID_CONTROL_MODE, ANDROID_CONTROL_MODE_OFF, ANDROID_CONTROL_MODE_AUTO,
                   &control)) return Status::ILLEGAL_ARGUMENT;
+    uint8_t wb = ANDROID_CONTROL_AWB_MODE_OFF;
+    if (control != ANDROID_CONTROL_MODE_OFF && md.exists(ANDROID_CONTROL_AWB_MODE)) {
+        const auto entry = md.find(ANDROID_CONTROL_AWB_MODE);
+        if (entry.type != TYPE_BYTE || entry.count != 1 ||
+            !f21::raw10::supportedWhiteBalance(entry.data.u8[0])) return Status::ILLEGAL_ARGUMENT;
+        wb = entry.data.u8[0];
+    }
     auto* lamp = mCameraId == "0" && mTorchLease ? &mTorchLease->session : nullptr;
     if (md.exists(ANDROID_CONTROL_AE_MODE)) {
         const auto entry = md.find(ANDROID_CONTROL_AE_MODE);
@@ -656,6 +663,7 @@ Status ExternalCameraDeviceSession::processOneCaptureRequest(const CaptureReques
         md.update(ANDROID_SENSOR_FRAME_DURATION, &period, 1) ||
         md.update(ANDROID_CONTROL_MODE, &control, 1) ||
         md.update(ANDROID_CONTROL_AE_MODE, &ae, 1) ||
+        md.update(ANDROID_CONTROL_AWB_MODE, &wb, 1) ||
         md.update(ANDROID_CONTROL_AE_STATE, &inactive, 1))
         return Status::INTERNAL_ERROR;
     auto state = md.find(ANDROID_CONTROL_AE_STATE);
@@ -2766,6 +2774,11 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
         return onDeviceError("%s: V4L2 buffer map failed", __FUNCTION__);
     }
 
+    // The normalized per-request value also belongs to requests handed to the offline session.
+    const auto wbEntry = req->setting.find(ANDROID_CONTROL_AWB_MODE);
+    const auto wb = wbEntry.count ? static_cast<f21::raw10::WhiteBalance>(wbEntry.data.u8[0])
+                                  : f21::raw10::WhiteBalance::Off;
+
     // Process camera mute state
     auto testPatternMode = req->setting.find(ANDROID_SENSOR_TEST_PATTERN_MODE);
     if (testPatternMode.count == 1) {
@@ -2807,7 +2820,7 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
             if (it != mIntermediateBuffers.end() && it->second->getLayout(&layout) == 0 &&
                 f21::raw10::preview(req->frameIn->mFourcc, inData, inDataSize,
                         mYu12Frame->mWidth, mYu12Frame->mHeight,
-                        mYu12FrameLayout, layout) == 0) {
+                        mYu12FrameLayout, layout, wb) == 0) {
                 converted = it->second;
             }
         }
@@ -2825,7 +2838,7 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
                     mYu12Frame->mWidth, mYu12Frame->mHeight,
                     static_cast<uint8_t*>(mYu12FrameLayout.y), mYu12FrameLayout.yStride,
                     static_cast<uint8_t*>(mYu12FrameLayout.cb),
-                    static_cast<uint8_t*>(mYu12FrameLayout.cr), mYu12FrameLayout.cStride) : libyuv::MJPGToI420(
+                    static_cast<uint8_t*>(mYu12FrameLayout.cr), mYu12FrameLayout.cStride, false, wb) : libyuv::MJPGToI420(
                     inData, inDataSize, static_cast<uint8_t*>(mYu12FrameLayout.y),
                     mYu12FrameLayout.yStride, static_cast<uint8_t*>(mYu12FrameLayout.cb),
                     mYu12FrameLayout.cStride, static_cast<uint8_t*>(mYu12FrameLayout.cr),

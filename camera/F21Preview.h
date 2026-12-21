@@ -75,8 +75,8 @@ inline void halfRows(const Curves& lut, size_t width, const uint16_t* a,
 // the top left of its native I420 working planes at their original strides.
 inline int halfFrame(uint32_t format, const uint8_t* raw, size_t bytes,
                      size_t width, size_t height, uint8_t* y, size_t ys,
-                     uint8_t* u, uint8_t* v, size_t cs) {
-    auto lut = daylightFor(format, width, height);
+                     uint8_t* u, uint8_t* v, size_t cs, WhiteBalance wb = WhiteBalance::Off) {
+    auto lut = daylightFor(format, width, height, wb);
     if (!lut || !raw || !y || !u || !v || bytes != width/4*5*height ||
         ys < width/2 || cs < width/4 || ys > SIZE_MAX/height || cs > SIZE_MAX/height ||
         width%16 || height%4) return -1;
@@ -100,12 +100,13 @@ inline int halfFrame(uint32_t format, const uint8_t* raw, size_t bytes,
 
 template <class Layout>
 inline int preview(uint32_t format, const uint8_t* raw, size_t bytes,
-                   size_t width, size_t height, const Layout& temp, const Layout& out) {
+                   size_t width, size_t height, const Layout& temp, const Layout& out,
+                   WhiteBalance wb = WhiteBalance::Off) {
     auto plane = [](void* data) { return static_cast<uint8_t*>(data); };
     if (temp.chromaStep != 1 || out.chromaStep != 1 ||
         out.yStride < 640 || out.cStride < 320 ||
         halfFrame(format, raw, bytes, width, height, plane(temp.y), temp.yStride,
-                  plane(temp.cb), plane(temp.cr), temp.cStride) != 0) return -1;
+                  plane(temp.cb), plane(temp.cr), temp.cStride, wb) != 0) return -1;
     return libyuv::I420Scale(plane(temp.y), temp.yStride, plane(temp.cb), temp.cStride,
             plane(temp.cr), temp.cStride, width/2, height/2, plane(out.y), out.yStride,
             plane(out.cb), out.cStride, plane(out.cr), out.cStride,
