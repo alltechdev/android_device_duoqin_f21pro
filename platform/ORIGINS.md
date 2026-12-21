@@ -10,6 +10,7 @@
 | LineageOS packages/apps/DeskClock | 1ecb2d712df706066438973c82c2312695c5cb00 | D-pad Snooze and Dismiss confirmation, focus and shortcut key handling, exact snooze times across clock changes, and dismissal of the next occurrence of a repeating alarm. Require matching, uncanceled shortcut releases to dismiss expired timers. |
 | LineageOS packages/apps/Dialer | f09a1cd566779c1aaee83a9e45ebae0b64addf87 | In-call dialpad focus, tone ownership, DTMF window metadata, main dialpad focus, hardware digit entry and incoming voice reply navigation and scrolling |
 | LineageOS packages/apps/SetupWizard | 9671c5aff0a14ff93e7b0200084e0fe72c444ff8 | Fit the portrait welcome screen to 480 × 640. Offer optional TT9 setup at completion, adapted from [Michal Brzozowski, DumberOS](https://github.com/DumberOS/android_packages_apps_SetupWizard/commit/dcc222682be66bd3403e1b984ed3e054b961e2e2). |
+| LineageOS packages/modules/Wifi | a037b186db71f3a2de964875925f026842c24d6f | Notify the previous interface owner when switching between hotspot and client mode without a vendor HAL. |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
 | LineageOS external/wpa_supplicant_8 | 4d70ee052a9f65038a24ec7ea2f2bb3f92b17277 | Optional HT fallback for 2.4 GHz hotspots |
