@@ -56,12 +56,32 @@ def sources():
     return projects
 
 
+def matches_revision(root, revision, head, files):
+    if head == revision:
+        return True
+    # Some Android workspaces commit the platform overlay locally. Accept
+    # one child of the pinned base only when every change is ours.
+    if git(root, 'rev-parse', head + '^@').splitlines() != [revision.encode()]:
+        return False
+    changes = git(root, 'diff-tree', '-r', '--no-renames', '--name-only', '-z',
+                  revision, head).decode().split('\0')[:-1]
+    if not changes or not set(changes).issubset(files):
+        return False
+    for rel in changes:
+        entry = git(root, 'ls-tree', head, '--', rel)
+        if not entry.startswith(b'100644 blob '):
+            return False
+        if git(root, 'cat-file', 'blob', head + ':' + rel) != files[rel]:
+            return False
+    return True
+
+
 def preflight(projects):
     changes = []
     for name, (revision, files) in projects.items():
         root = Path.cwd() / name
         checkout, head = git(root, 'rev-parse', '--show-toplevel', 'HEAD').decode().splitlines()
-        if str(root) != checkout or head != revision:
+        if str(root) != checkout or not matches_revision(root, revision, head, files):
             raise ValueError(f'Expected {name} at {revision}')
         staged = git(root, 'diff', '--cached', '--name-only', 'HEAD', '--', *files)
         if staged:
