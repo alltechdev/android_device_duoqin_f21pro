@@ -2191,8 +2191,14 @@ Status ExternalCameraDeviceSession::OutputThread::allocateIntermediateBuffers(
         }
     }
 
-    // Allocate mute test pattern frame
-    mMuteTestPatternFrame.resize(mYu12Frame->mWidth * mYu12Frame->mHeight * 3);
+    // Keep allocation in configureStreams. An unmuted preview need not
+    // initialize a native RGB frame. Preserve existing patterns on reconfigure.
+    const size_t muteBytes = mYu12Frame->mWidth * mYu12Frame->mHeight * 3;
+    if (!mCameraMuted && mMuteTestPatternFrame.empty()) {
+        mMuteTestPatternFrame.reserve(muteBytes);
+    } else {
+        mMuteTestPatternFrame.resize(muteBytes);
+    }
 
     mBlobBufferSize = blobBufferSize;
     return Status::OK;
@@ -2765,6 +2771,10 @@ bool ExternalCameraDeviceSession::OutputThread::threadLoop() {
     if (testPatternMode.count == 1) {
         if (mCameraMuted != (testPatternMode.data.i32[0] != ANDROID_SENSOR_TEST_PATTERN_MODE_OFF)) {
             mCameraMuted = !mCameraMuted;
+            if (mCameraMuted && mMuteTestPatternFrame.empty()) {
+                // Zero even for the default black pattern or missing color data.
+                mMuteTestPatternFrame.resize(mYu12Frame->mWidth * mYu12Frame->mHeight * 3);
+            }
             // Get solid color for test pattern, if any was set
             if (testPatternMode.data.i32[0] == ANDROID_SENSOR_TEST_PATTERN_MODE_SOLID_COLOR) {
                 auto entry = req->setting.find(ANDROID_SENSOR_TEST_PATTERN_DATA);
