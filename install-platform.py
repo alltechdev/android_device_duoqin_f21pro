@@ -28,7 +28,7 @@ def contents(path):
     return None
 
 
-def sources():
+def sources(previous=None):
     if git(DEVICE, 'diff', '--name-only', 'HEAD', '--', 'platform'):
         raise ValueError('Commit or restore changes under platform/ first')
     origins = (DEVICE / 'platform/ORIGINS.md').read_text(encoding='utf-8')
@@ -40,6 +40,21 @@ def sources():
         projects[name] = (revision, {})
 
     paths = git(DEVICE, 'ls-tree', '-r', '--name-only', 'HEAD:platform')
+    updates = {}
+    if previous is not None:
+        # Only update files from a known installation of this device tree.
+        if not re.fullmatch(r'[0-9a-f]{7,40}', previous):
+            raise ValueError('Expected a previous device commit ID')
+        old = git(DEVICE, 'rev-parse', '--verify', previous + '^{commit}').decode().strip()
+        git(DEVICE, 'merge-base', '--is-ancestor', old, 'HEAD')
+        if git(DEVICE, 'ls-tree', '-r', '--name-only', old + ':platform') != paths:
+            raise ValueError('Platform file list changed. Start from clean checkouts.')
+        changed = git(DEVICE, 'diff', '--name-only', old + ':platform', 'HEAD:platform')
+        for rel in changed.decode().splitlines():
+            if '/' in rel:
+                updates[rel] = git(DEVICE, 'show', old + ':platform/' + rel)
+
+    accepted = {}
     for path in paths.decode().splitlines():
         if '/' not in path:  # Notices and attribution
             continue
@@ -51,12 +66,14 @@ def sources():
         if data is None or rel in projects[project][1]:
             raise ValueError(f'Missing or duplicate source for {path}')
         projects[project][1][rel] = data
+        if path in updates:
+            accepted.setdefault(project, {})[rel] = updates[path]
     if not projects or any(not files for _, files in projects.values()):
         raise ValueError('Incomplete platform source inventory')
-    return projects
+    return projects, accepted
 
 
-def matches_revision(root, revision, head, files):
+def matches_revision(root, revision, head, files, previous):
     if head == revision:
         return True
     # Some Android workspaces commit the platform overlay locally. Accept
@@ -71,17 +88,19 @@ def matches_revision(root, revision, head, files):
         entry = git(root, 'ls-tree', head, '--', rel)
         if not entry.startswith(b'100644 blob '):
             return False
-        if git(root, 'cat-file', 'blob', head + ':' + rel) != files[rel]:
+        blob = git(root, 'cat-file', 'blob', head + ':' + rel)
+        if blob != files[rel] and blob != previous.get(rel):
             return False
     return True
 
 
-def preflight(projects):
+def preflight(projects, accepted):
     changes = []
     for name, (revision, files) in projects.items():
         root = Path.cwd() / name
         checkout, head = git(root, 'rev-parse', '--show-toplevel', 'HEAD').decode().splitlines()
-        if str(root) != checkout or not matches_revision(root, revision, head, files):
+        previous = accepted.get(name, {})
+        if str(root) != checkout or not matches_revision(root, revision, head, files, previous):
             raise ValueError(f'Expected {name} at {revision}')
         staged = git(root, 'diff', '--cached', '--name-only', 'HEAD', '--', *files)
         if staged:
@@ -94,7 +113,7 @@ def preflight(projects):
             if current == data:
                 continue
             original = git(root, 'show', 'HEAD:' + rel) if rel in existing else None
-            if current != original:
+            if current != original and current != previous.get(rel, original):
                 raise ValueError(f'Local change at {name}/{rel}')
             changes.append((path, current, data))
     return changes
@@ -121,14 +140,16 @@ def install(path, original, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='verify installation without writing')
+    parser.add_argument('--update-from', metavar='COMMIT',
+                        help='also accept unmodified platform files from this older device commit')
     args = parser.parse_args()
-    projects = sources()
-    pending = preflight(projects)
+    projects, accepted = sources(args.update_from)
+    pending = preflight(projects, accepted)
     if args.check and pending:
         sys.exit(f'{len(pending)} files pending, starting with {pending[0][0]}')
     for change in pending:
         install(*change)
-    if pending and preflight(projects):
+    if pending and preflight(projects, accepted):
         sys.exit('Platform verification failed')
     total = sum(len(files) for _, files in projects.values())
     print(f'{len(pending)} updated, {total} verified across {len(projects)} projects')
