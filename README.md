@@ -12,16 +12,16 @@ Both the **3/32** and **4/64** boot the same kernel and system images.
 - 2.4 GHz Wi-Fi and Bluetooth LE data transfer
 - [Front and rear photos](camera/ORIGIN.md)
 - LTE data on both models
+- Local hotspot on both models, with automatic return to the saved Wi-Fi network
 - Outdoor GPS on the 4/64
-- SMS, picture MMS and local hotspot on the 3/32
+- SMS and picture MMS on the 3/32
 - Two-way calls through the earpiece and speaker on the 4/64 (test build only)
 
 ## Limitations
 
-- Alpha 13 lacks call audio. Incoming audio on the 3/32 is still under test.
+- Calls on a released package still need a test. Incoming audio on the 3/32 is still under test.
 - Camera preview and video are slow. Colors can look warm.
 - WPA2 needs CCMP with protected management frames optional or off.
-- The 4/64 hotspot can fail to start.
 
 ## Not yet verified
 
