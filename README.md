@@ -41,15 +41,11 @@ Both the **3/32** and **4/64** boot the same kernel and system images.
 - Build [Traditional T9 Lite](tt9/) with `python3 device/duoqin/f21pro/tt9/build.py` before running Soong.
 
 Install the [platform sources](platform/) from the workspace root on clean
-checkouts of the [listed revisions](platform/ORIGINS.md).
+checkouts of the [listed revisions](platform/ORIGINS.md). The installer checks
+all projects before writing. Use `--check` to verify an existing installation.
 
 ```sh
-src=device/duoqin/f21pro/platform
-for project in frameworks/base packages/apps/Aperture packages/apps/Contacts packages/apps/DeskClock packages/apps/Dialer packages/apps/SetupWizard packages/apps/Launcher3 packages/apps/Messaging packages/apps/CarrierConfig external/drm_hwcomposer; do
-    cp -R "$src/$project/." "$project/"
-done
-cp "$src/external/wpa_supplicant_8/hostapd/Android.bp.in" external/wpa_supplicant_8/hostapd/Android.bp
-cp "$src/external/wpa_supplicant_8/src/ap/hw_features.c" external/wpa_supplicant_8/src/ap/
+python3 device/duoqin/f21pro/install-platform.py
 (cd device/duoqin/f21pro && ./extract-files.py /path/to/dump)
 source build/envsetup.sh
 lunch lineage_f21pro-cp2a-userdebug
