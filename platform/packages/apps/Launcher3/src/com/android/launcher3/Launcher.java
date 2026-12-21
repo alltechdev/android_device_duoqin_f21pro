@@ -325,6 +325,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Thunk
     Hotseat mHotseat;
     private @Nullable ItemInfo mHotseatReturnItem;
+    private @Nullable KeyEvent mWorkspaceDialDown;
 
     private DropTargetBar mDropTargetBar;
 
@@ -1014,6 +1015,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (!hasFocus) {
+            mWorkspaceDialDown = null;
             AccessibilityManagerCompat.sendTestProtocolEventToTest(
                     this, LAUNCHER_ACTIVITY_LOST_WINDOW_FOCUS_MESSAGE);
         }
@@ -1048,6 +1050,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     public void onStateSetStart(LauncherState state) {
         super.onStateSetStart(state);
+        mWorkspaceDialDown = null;
         mHotseatReturnItem = null;
         addActivityFlags(ACTIVITY_STATE_TRANSITION_ACTIVE);
 
@@ -1145,6 +1148,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Override
     protected void onPause() {
+        mWorkspaceDialDown = null;
         mHotseatReturnItem = null;
         // Ensure that items added to Launcher are queued until Launcher returns
         ItemInstallQueue.INSTANCE.get(this).pauseModelPush(FLAG_ACTIVITY_PAUSED);
@@ -1925,6 +1929,18 @@ public class Launcher extends StatefulActivity<LauncherState>
                 && keyCode != KeyEvent.KEYCODE_STAR && keyCode != KeyEvent.KEYCODE_POUND) {
             return false;
         }
+        if (!canDialFromWorkspace()) {
+            return false;
+        }
+        // Keep our own copy because the dispatcher recycles the event.
+        if (event.getRepeatCount() == 0 && !event.isCanceled() && !event.isLongPress()) {
+            mWorkspaceDialDown = new KeyEvent(event);
+            event.startTracking();
+        }
+        return true;
+    }
+
+    private boolean canDialFromWorkspace() {
         // Returning Home can leave a same-state animation and its invisible listener.
         // Keep dispatch to focused children first and respect every other open view.
         View focus = getCurrentFocus();
@@ -1934,7 +1950,21 @@ public class Launcher extends StatefulActivity<LauncherState>
                         AbstractFloatingView.TYPE_ALL & ~AbstractFloatingView.TYPE_LISTENER) != null) {
             return false;
         }
-        if (event.getRepeatCount() == 0) {
+        return hasWindowFocus() && !mDragController.isDragging();
+    }
+
+    private boolean finishWorkspaceDial(int keyCode, KeyEvent event) {
+        KeyEvent down = mWorkspaceDialDown;
+        if (down == null || down.getKeyCode() != keyCode) {
+            return false;
+        }
+        mWorkspaceDialDown = null;
+        if (event.isTracking() && !event.isCanceled() && event.hasNoModifiers()
+                && event.getDeviceId() == down.getDeviceId()
+                && event.getSource() == down.getSource()
+                && event.getScanCode() == down.getScanCode()
+                && event.getDownTime() == down.getDownTime()
+                && canDialFromWorkspace()) {
             String digit = keyCode == KeyEvent.KEYCODE_STAR ? "*"
                     : keyCode == KeyEvent.KEYCODE_POUND ? "#"
                     : Integer.toString(keyCode - KeyEvent.KEYCODE_0);
@@ -2529,6 +2559,8 @@ public class Launcher extends StatefulActivity<LauncherState>
      */
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        // A repeat or another unhandled press cancels the pending Home shortcut.
+        mWorkspaceDialDown = null;
         if (event.hasNoModifiers() && !mDragController.isDragging()) {
             if (dialFromWorkspace(keyCode, event)) {
                 return true;
@@ -2549,6 +2581,9 @@ public class Launcher extends StatefulActivity<LauncherState>
      */
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (finishWorkspaceDial(keyCode, event)) {
+            return true;
+        }
         Boolean result = mKeyboardShortcutsDelegate.onKeyUp(keyCode, event);
         return result != null ? result : super.onKeyUp(keyCode, event);
     }
