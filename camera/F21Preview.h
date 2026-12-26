@@ -71,6 +71,31 @@ inline void halfRows(const Curves& lut, size_t width, const uint16_t* a,
     }
 }
 
+// One table per eight samples, with the two input windows overlapping by
+// twelve bytes. halfFrame has already required a multiple of 16 pixels.
+inline void previewLine(const uint8_t* src, uint16_t* row, size_t width) {
+#if defined(__AARCH64EL__)
+    // Pair each site's packed tail with its high byte in a halfword.
+    const uint8x16_t first = {4,0,4,1,4,2,4,3,9,5,9,6,9,7,9,8};
+    const uint8x16_t second = {10,6,10,7,10,8,10,9,15,11,15,12,15,13,15,14};
+    const int8x16_t shift = {6,0,4,0,2,0,0,0,6,0,4,0,2,0,0,0};
+    for (size_t x = 0; x < width; x += 16, src += 20) {
+        uint8x16_t a = vqtbl1q_u8(vld1q_u8(src), first);
+        uint8x16_t b = vqtbl1q_u8(vld1q_u8(src+4), second);
+        // Move only the selected low bits to 7:6. The upper byte stays
+        // intact. Shifting each unsigned pair then gives the RAW10 code.
+        uint16x8_t lo = vreinterpretq_u16_u8(vshlq_u8(a, shift));
+        uint16x8_t hi = vreinterpretq_u16_u8(vshlq_u8(b, shift));
+        vst1q_u16(row+x+1, vshrq_n_u16(lo, 6));
+        vst1q_u16(row+x+9, vshrq_n_u16(hi, 6));
+    }
+    row[0] = row[2];
+    row[width + 1] = row[width - 1];
+#else
+    unpack(src, row, width, false);
+#endif
+}
+
 // The source frame and plane capacities belong to the provider. Reuse
 // the top left of its native I420 working planes at their original strides.
 inline int halfFrame(uint32_t format, const uint8_t* raw, size_t bytes,
@@ -88,7 +113,7 @@ inline int halfFrame(uint32_t format, const uint8_t* raw, size_t bytes,
     size_t next = 0;
     for (size_t j = 0; j < height; j += 4) {
         while (next < height && next <= j+4) {
-            unpack(raw + next*(width/4*5), line(next), width, false);
+            previewLine(raw + next*(width/4*5), line(next), width);
             ++next;
         }
         pair(*lut, width, line(j ? j-1 : 1), line(j), line(j+1), line(j+2),
