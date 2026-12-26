@@ -150,9 +150,12 @@
                 android:layout_height="match_parent" />
 
             <!-- Photo mode specific settings -->
+            <!-- Fit four photo controls across the F21. Let larger ratio text expand. -->
             <Button
                 android:id="@+id/aspectRatioButton"
                 style="@style/Theme.Aperture.Camera.SecondaryTopBarButton"
+                android:layout_width="wrap_content"
+                android:minWidth="48dp"
                 android:nextFocusUp="@id/viewFinder"
                 android:drawableTop="@drawable/ic_aspect_ratio"
                 android:text="@string/aspect_ratio_4_3" />
