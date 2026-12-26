@@ -77,9 +77,12 @@ public final class DataAssist extends IAssistRadioResponse.Stub {
             IMtkRadioEx radio = IMtkRadioEx.getService("mtkAssist1", false);
             if (radio == null) throw new IllegalStateException();
             radio.setResponseFunctionsAssist(this);
+            // isDataEnabled() maps unavailable telephony to false. Let send() retry.
+            boolean userData = phone.isDataEnabledForReason(
+                    TelephonyManager.DATA_ENABLED_REASON_USER);
             // F21 USA 6.1.3 MtkTelephonyAssist sends preferences before the slot.
             radio.syncDataSettingsToMd(++serial, new ArrayList<>(Arrays.asList(
-                    phone.isDataEnabled() ? 1 : 0, phone.isDataRoamingEnabled() ? 1 : 0,
+                    userData ? 1 : 0, phone.isDataRoamingEnabled() ? 1 : 0,
                     KEEP, domestic == 1 ? 1 : 0, international == 1 ? 1 : 0)));
             radio.syncDataSettingsToMd(++serial, new ArrayList<>(Arrays.asList(
                     KEEP, KEEP, 0, KEEP, KEEP)));
