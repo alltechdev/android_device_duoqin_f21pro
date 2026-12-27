@@ -67,8 +67,15 @@ public final class DataAssist extends IAssistRadioResponse.Stub {
     private void send() {
         try {
             int sub = SubscriptionManager.getDefaultDataSubscriptionId();
-            if (!SubscriptionManager.isValidSubscriptionId(sub)
-                    || SubscriptionManager.getSlotIndex(sub) != 0) return;
+            if (!SubscriptionManager.isValidSubscriptionId(sub)) return;
+            int slot = SubscriptionManager.getSlotIndex(sub);
+            if (slot == SubscriptionManager.INVALID_SIM_SLOT_INDEX) {
+                // A subscription service outage can hide the slot mapping.
+                // Recheck the current selection before sending either request.
+                retry();
+                return;
+            }
+            if (slot != 0) return;
             TelephonyManager phone = context.getSystemService(TelephonyManager.class)
                     .createForSubscriptionId(sub);
             ContentResolver cr = context.getContentResolver();
@@ -89,8 +96,12 @@ public final class DataAssist extends IAssistRadioResponse.Stub {
             Log.i(TAG, "Sent data settings and slot through request " + serial);
         } catch (RemoteException | RuntimeException e) {
             Log.w(TAG, "Data sync unavailable: " + e.getClass().getSimpleName());
-            if (++retries <= 6) handler.postDelayed(sync, 2000);
+            retry();
         }
+    }
+
+    private void retry() {
+        if (++retries <= 6) handler.postDelayed(sync, 2000);
     }
 
     @Override public void syncDataSettingsToMdResponse(RadioResponseInfo info) {
