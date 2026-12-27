@@ -38,6 +38,23 @@ struct Quad {
     }
 };
 
+// Select the fractional bits for both rows together. Each coordinate
+// has six fractional bits and at most five integer bits.
+inline uint8x16_t previewEncode(const Curve& curve, uint16x8_t p, uint16x8_t q) {
+#if defined(__AARCH64EL__)
+    uint16x8_t x = Curve::coordinate(p), y = Curve::coordinate(q);
+    uint8x16_t i = vshrn_high_n_u16(vshrn_n_u16(x, 6), y, 6);
+    uint8x16_t lo = vuzp1q_u8(vreinterpretq_u8_u16(x), vreinterpretq_u8_u16(y));
+    uint8x16_t f = vandq_u8(lo, vdupq_n_u8(63));
+    uint8x16_t delta = vqtbl2q_u8(curve.slope, i);
+    uint16x8_t a = vmull_u8(vget_low_u8(f), vget_low_u8(delta));
+    uint16x8_t b = vmull_high_u8(f, delta);
+    return vqaddq_u8(vqtbl2q_u8(curve.base, i), vrshrn_high_n_u16(vrshrn_n_u16(a, 6), b, 6));
+#else
+    return curve.encode(p, q);
+#endif
+}
+
 template <bool Front>
 inline void halfRows(const Curves& lut, size_t width, const uint16_t* a,
                      const uint16_t* b, const uint16_t* c, const uint16_t* d,
@@ -48,9 +65,9 @@ inline void halfRows(const Curves& lut, size_t width, const uint16_t* a,
         // Reverse the rows within each quad for the front BG/GR mosaic.
         Quad p = Front ? Quad(w,v,u,t) : Quad(t,u,v,w);
         Quad q = Front ? Quad(last,z,w,v) : Quad(v,w,z,last);
-        uint8x16_t r = lut.r.encode(p.r, q.r);
-        uint8x16_t g = lut.g.encode(p.g, q.g);
-        uint8x16_t blue = lut.b.encode(p.b, q.b);
+        uint8x16_t r = previewEncode(lut.r, p.r, q.r);
+        uint8x16_t g = previewEncode(lut.g, p.g, q.g);
+        uint8x16_t blue = previewEncode(lut.b, p.b, q.b);
         vst1_u8(y0 + x/2, y8(vget_low_u8(r), vget_low_u8(g), vget_low_u8(blue)));
         vst1_u8(y1 + x/2, y8(vget_high_u8(r), vget_high_u8(g), vget_high_u8(blue)));
         auto total = [](uint8x16_t component) {
