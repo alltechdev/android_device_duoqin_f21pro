@@ -252,6 +252,22 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 nextRepeatedInstance = alarm.createInstanceAfter(instance.getAlarmTime());
             }
 
+            // A missed alert can be cleared after the next occurrence was skipped.
+            // Keep the skip and restore its successor only if it went missing.
+            final List<AlarmInstance> instances = AlarmInstance.getInstancesByAlarmId(cr, alarm.id);
+            for (AlarmInstance other : instances) {
+                if (other.mAlarmState == AlarmInstance.PREDISMISSED_STATE
+                        && other.getAlarmTime().equals(nextRepeatedInstance.getAlarmTime())) {
+                    nextRepeatedInstance = alarm.createInstanceAfter(other.getAlarmTime());
+                    for (AlarmInstance successor : instances) {
+                        if (successor.getAlarmTime().equals(nextRepeatedInstance.getAlarmTime())) {
+                            return;
+                        }
+                    }
+                    break;
+                }
+            }
+
             LogUtils.i("Creating new instance for repeating alarm " + alarm.id + " at " +
                     AlarmUtils.getFormattedTime(context, nextRepeatedInstance.getAlarmTime()));
             AlarmInstance.addInstance(cr, nextRepeatedInstance);
