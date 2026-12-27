@@ -81,6 +81,7 @@ PRODUCT_COPY_FILES += \
 # Both lenses have fixed focus. Only the rear camera has a flash.
 PRODUCT_PACKAGES += android.hardware.camera.provider-service.f21pro
 PRODUCT_COPY_FILES += \
+    device/duoqin/f21pro/camera/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
     frameworks/native/data/etc/android.hardware.camera.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.xml \
     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml \
     device/duoqin/f21pro/camera/android.hardware.camera.flash.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash.xml
