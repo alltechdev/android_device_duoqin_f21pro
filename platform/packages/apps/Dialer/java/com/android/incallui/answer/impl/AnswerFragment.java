@@ -1085,10 +1085,7 @@ public class AnswerFragment extends Fragment
               });return;
     }
 
-    if (primaryCallState != null && canRejectCallWithSms()) {
-      rejectCall();
-      answerScreenDelegate.onRejectCallWithMessage(text.toString());
-    }
+    rejectWithMessage(text);
   }
 
   private void showCustomSmsDialog() {
@@ -1106,10 +1103,7 @@ public class AnswerFragment extends Fragment
   public void customSmsCreated(@NonNull CharSequence text) {
     LogUtil.i("AnswerFragment.customSmsCreated", null);
     createCustomSmsDialogFragment = null;
-    if (primaryCallState != null && canRejectCallWithSms()) {
-      rejectCall();
-      answerScreenDelegate.onRejectCallWithMessage(text.toString());
-    }
+    rejectWithMessage(text);
   }
 
   @Override
@@ -1118,11 +1112,17 @@ public class AnswerFragment extends Fragment
     createCustomSmsDialogFragment = null;
   }
 
-  private boolean canRejectCallWithSms() {
-    return primaryCallState != null
-        && !(primaryCallState.state() == DialerCallState.DISCONNECTED
-            || primaryCallState.state() == DialerCallState.DISCONNECTING
-            || primaryCallState.state() == DialerCallState.IDLE);
+  private void rejectWithMessage(@NonNull CharSequence text) {
+    if (buttonAcceptClicked || buttonRejectClicked || primaryCallState == null) {
+      return;
+    }
+    int state = primaryCallState.state();
+    if (state != DialerCallState.INCOMING && state != DialerCallState.CALL_WAITING) {
+      return;
+    }
+    // The message action already rejects the call. A plain rejection can end it first.
+    buttonRejectClicked = true;
+    answerScreenDelegate.onRejectCallWithMessage(text.toString());
   }
 
   private void createInCallScreenDelegate() {
