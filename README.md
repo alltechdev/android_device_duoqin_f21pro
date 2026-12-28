@@ -51,6 +51,20 @@ source build/envsetup.sh
 lunch lineage_f21pro-cp2a-userdebug
 ```
 
+## Verify signed images
+
+Run this from the Android source tree with the seven unpacked images
+and a trusted directory containing `boot.avbpubkey`, `vbmeta_system.avbpubkey`
+and `vbmeta_vendor.avbpubkey`.
+
+```sh
+python3 device/duoqin/f21pro/verify-avb.py "$PRODUCT_OUT" /path/to/public-keys
+```
+
+Compare the digest with `adb shell getprop ro.boot.vbmeta.digest` after boot.
+The F21 Pro uses AOSP’s public test root, so keep the child keys independent
+of the images being checked.
+
 ## Keypad
 
 Hold 8 for volume up or 0 for volume down. If the first hold opens the
