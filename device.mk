@@ -38,6 +38,7 @@ PRODUCT_COPY_FILES += \
 
 # The built-in touch driver requests both files before the first-stage root switch.
 PRODUCT_PACKAGES += stock-gsl3680.records-le.bin stock-gsl3680.config-le.bin
+PRODUCT_COPY_FILES += frameworks/native/data/etc/android.hardware.faketouch.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.faketouch.xml
 
 # Android uses the kernel HCI user channel for the MT6761 STP controller.
 PRODUCT_PACKAGES += android.hardware.bluetooth-service.default f21-bt-ready
@@ -68,6 +69,7 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@4.0-impl-mediatek \
     libf21_ion
 PRODUCT_VENDOR_PROPERTIES += \
+    ro.opengles.version=196610 \
     ro.hardware.egl=mtk \
     ro.hardware.gralloc=rogue \
     ro.hardware.vulkan=mt6761
