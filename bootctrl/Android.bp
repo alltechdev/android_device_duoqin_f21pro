@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_defaults {
+    name: "f21pro_boot_control_defaults",
+    relative_install_path: "hw",
+    srcs: [
+        "control.cpp",
+        "emmc.cpp",
+        "reader.cpp",
+        "service.cpp",
+    ],
+    shared_libs: [
+        "libbinder_ndk",
+        "libz",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}
+
+cc_binary {
+    name: "android.hardware.boot-service.f21pro",
+    defaults: ["f21pro_boot_control_defaults"],
+    vendor: true,
+    static_libs: ["android.hardware.boot-V1-ndk"],
+    init_rc: ["boot.rc"],
+    vintf_fragments: ["boot.xml"],
+}
+
+cc_binary {
+    name: "android.hardware.boot-service.f21pro_recovery",
+    defaults: ["f21pro_boot_control_defaults"],
+    recovery: true,
+    shared_libs: ["android.hardware.boot-V1-ndk"],
+    init_rc: ["boot_recovery.rc"],
+    vintf_fragments: ["boot.xml"],
+}
