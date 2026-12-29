@@ -30,6 +30,7 @@ PRODUCT_VENDOR_PROPERTIES += mmd.zram.enabled=true
 $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
 
 PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
     device/duoqin/f21pro/rootdir/init.mt6761.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.mt6761.rc \
     device/duoqin/f21pro/keylayout/mtk-kpd.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/mtk-kpd.kl \
     device/duoqin/f21pro/keylayout/odm_gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/odm_gpio-keys.kl \
