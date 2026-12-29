@@ -12,6 +12,7 @@
 | LineageOS packages/apps/SetupWizard | 9671c5aff0a14ff93e7b0200084e0fe72c444ff8 | Fit the portrait welcome screen to 480 × 640. Offer optional TT9 setup at completion, adapted from [Michal Brzozowski, DumberOS](https://github.com/DumberOS/android_packages_apps_SetupWizard/commit/dcc222682be66bd3403e1b984ed3e054b961e2e2). Keep Welcome open after returning from Accessibility or the emergency dialer. |
 | LineageOS packages/apps/Updater | 1623c335bdc527d13f44b1a3cfff3a366e45f904 | Download complete updates on F21 and hide the streaming switch. |
 | LineageOS packages/modules/Wifi | a037b186db71f3a2de964875925f026842c24d6f | Notify the previous interface owner when switching between hotspot and client mode without a vendor HAL. |
+| LineageOS packages/services/Telephony | ba9e999ccc7b9d710ec8e887d201688e99521684 | Allow ordinary audio calls over registered Wi-Fi voice when cellular service is unavailable. |
 | AOSP packages/apps/CarrierConfig | c9f82c3de8293731d4230758dc258916c12335a6 | Verizon fallback VoLTE default |
 | AOSP external/drm_hwcomposer | 87daba89b05fabc7f1e9316e3f283f19fd0c45cd | First frame and buffer handling |
 | LineageOS external/wpa_supplicant_8 | 4d70ee052a9f65038a24ec7ea2f2bb3f92b17277 | Optional HT fallback for 2.4 GHz hotspots |
