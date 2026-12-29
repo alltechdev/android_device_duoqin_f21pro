@@ -1,5 +1,8 @@
 # F21 Pro GPT names, as exported by ueventd on the boot device.
 /dev/block/by-name/boot_[ab]         u:object_r:boot_block_device:s0
+/dev/block/by-name/vbmeta_[ab]         u:object_r:vendor_f21_vbmeta_block_device:s0
+/dev/block/by-name/vbmeta_system_[ab]  u:object_r:vendor_f21_vbmeta_block_device:s0
+/dev/block/by-name/vbmeta_vendor_[ab]  u:object_r:vendor_f21_vbmeta_block_device:s0
 /dev/block/by-name/dtbo_[ab]         u:object_r:dtbo_block_device:s0
 /dev/block/by-name/frp               u:object_r:frp_block_device:s0
 /dev/block/by-name/md_udc            u:object_r:metadata_block_device:s0

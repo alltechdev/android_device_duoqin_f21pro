@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# The three AVB metadata partitions in each F21 slot are physical OTA targets.
+type vendor_f21_vbmeta_block_device, dev_type;
+allow init vendor_f21_vbmeta_block_device:lnk_file relabelto;
+allow update_engine_common vendor_f21_vbmeta_block_device:blk_file rw_file_perms;
