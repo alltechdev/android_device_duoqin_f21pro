@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Only CMD8 and CMD6 are issued. Linux requires the whole eMMC node
+# for MMC_IOC_CMD. Metadata writes use the existing misc device label.
+type vendor_f21_boot_disk, dev_type;
+allow hal_bootctl_default self:global_capability_class_set sys_rawio;
+allow hal_bootctl_default vendor_f21_boot_disk:blk_file { getattr open read ioctl };
+allowxperm hal_bootctl_default vendor_f21_boot_disk:blk_file ioctl 0xb300;

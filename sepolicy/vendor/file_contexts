@@ -9,6 +9,9 @@
 /dev/block/by-name/para              u:object_r:misc_block_device:s0
 /dev/block/by-name/super             u:object_r:super_block_device:s0
 /dev/block/by-name/userdata          u:object_r:userdata_block_device:s0
+/dev/block/mmcblk0                   u:object_r:vendor_f21_boot_disk:s0
+
+/(vendor|system/vendor)/bin/hw/android\.hardware\.boot-service\.f21pro    u:object_r:hal_bootctl_default_exec:s0
 
 /dev/spidev3\.0    u:object_r:vendor_f21_ir_device:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.ir-service\.f21pro    u:object_r:hal_ir_default_exec:s0
