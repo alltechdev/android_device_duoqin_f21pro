@@ -3,6 +3,7 @@
 <resources>
     <!-- F21 USA 6.1.3 framework-res. Carrier provisioning still applies. -->
     <bool name="config_device_volte_available">true</bool>
+    <bool name="config_device_wfc_ims_available">true</bool>
 
     <!-- The matrix supplies all four directions and center. GPIO key code 139 requests sleep. -->
     <bool name="config_hasPermanentDpad">true</bool>

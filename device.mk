@@ -173,6 +173,9 @@ PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.off.counter=50
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.r8.counter=150
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.radio.fd.off.r8.counter=50
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.mtk_wfc_support=1
+# The USA WOD reads the modem property schema independently of the SIM count.
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.md_prop_ver=1
+PRODUCT_COPY_FILES += device/duoqin/f21pro/radio/init.f21.wfc.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.f21.wfc.rc
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.vilte_support=0
 
 # F21 USA satellite positioning and network assistance.

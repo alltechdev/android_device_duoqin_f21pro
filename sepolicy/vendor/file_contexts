@@ -92,3 +92,11 @@
 /sys/devices/platform/11016000\.i2c/i2c-5/5-0034/mt6370-flashlight\.[0-9]+\.auto/leds/white:torch/brightness u:object_r:vendor_f21_sysfs_torch_level:s0
 /sys/devices/platform/11016000\.i2c/i2c-5/5-0034/mt6370-flashlight\.[0-9]+\.auto/leds/white:torch/(max_brightness|f21_state) u:object_r:vendor_f21_sysfs_torch_status:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.secure_element@1\.2-service-mediatek    u:object_r:vendor_f21_uicc_exec:s0
+
+# F21 USA Wi-Fi offload
+/(vendor|system/vendor)/bin/epdg_wod    u:object_r:vendor_f21_wod_exec:s0
+/(vendor|system/vendor)/bin/ipsec_mon    u:object_r:vendor_f21_ipsec_mon_exec:s0
+/(vendor|system/vendor)/bin/(starter|stroke|charon)    u:object_r:vendor_f21_wod_helper_exec:s0
+/dev/ccci_woa    u:object_r:vendor_f21_woa_device:s0
+/dev/socket/wod_(action|sim)    u:object_r:vendor_f21_wod_socket:s0
+/data/vendor/ipsec(/.*)?    u:object_r:vendor_f21_wod_data:s0

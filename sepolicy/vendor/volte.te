@@ -94,3 +94,68 @@ allowxperm vendor_f21_volte_stack self:netlink_xfrm_socket nlmsg {
     XFRM_MSG_NEWSA XFRM_MSG_DELSA XFRM_MSG_GETSA XFRM_MSG_UPDSA XFRM_MSG_ALLOCSPI
     XFRM_MSG_NEWPOLICY XFRM_MSG_DELPOLICY XFRM_MSG_GETPOLICY XFRM_MSG_UPDPOLICY
 };
+
+# F21 USA 6.1.3 WOD, its subprocesses and the IMS policy monitor.
+type vendor_f21_wod, domain;
+type vendor_f21_wod_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_wod_helper, domain;
+type vendor_f21_wod_helper_exec, exec_type, vendor_file_type, file_type;
+type vendor_f21_ipsec_mon, domain;
+type vendor_f21_ipsec_mon_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_f21_wod)
+init_daemon_domain(vendor_f21_ipsec_mon)
+domain_auto_trans(vendor_f21_wod, vendor_f21_wod_helper_exec, vendor_f21_wod_helper)
+allow vendor_f21_wod_helper vendor_f21_wod_helper_exec:file execute_no_trans;
+allow vendor_f21_wod_helper vendor_f21_wod:fd use;
+allow vendor_f21_wod_helper vendor_f21_wod:unix_stream_socket { read write connectto };
+allow vendor_f21_wod vendor_f21_wod_helper:process { signal signull sigkill };
+net_domain(vendor_f21_wod)
+net_domain(vendor_f21_wod_helper)
+
+type vendor_f21_woa_device, dev_type;
+allow vendor_f21_wod vendor_f21_woa_device:chr_file rw_file_perms;
+type vendor_f21_wod_socket, file_type;
+allow init vendor_f21_wod_socket:sock_file create_file_perms;
+allow vendor_f21_wod vendor_f21_wod_socket:sock_file write;
+allow vendor_f21_wod_helper vendor_f21_wod_socket:sock_file write;
+type vendor_f21_wod_data, file_type, data_file_type;
+allow { vendor_f21_wod vendor_f21_wod_helper } vendor_f21_wod_data:dir rw_dir_perms;
+allow { vendor_f21_wod vendor_f21_wod_helper } vendor_f21_wod_data:file create_file_perms;
+allow vendor_f21_wod_helper vendor_f21_wod_data:sock_file create_file_perms;
+
+get_prop(vendor_f21_wod, vendor_f21_md_config_prop)
+# WOD waits for vendor.ril.mux.report.case to clear on MD1 startup.
+get_prop(vendor_f21_wod, vendor_f21_mux_prop)
+vendor_internal_prop(vendor_f21_ipsec_version_prop)
+set_prop(vendor_f21_ipsec_mon, vendor_f21_ipsec_version_prop)
+
+allow vendor_f21_wod self:capability { net_raw net_admin kill };
+allow vendor_f21_wod_helper self:capability { net_bind_service net_admin kill };
+allow vendor_f21_wod_helper self:capability2 wake_alarm;
+allow vendor_f21_ipsec_mon self:capability { net_admin net_raw };
+allow vendor_f21_wod self:tun_socket { create relabelfrom relabelto };
+allow vendor_f21_wod tun_device:chr_file rw_file_perms;
+allowxperm vendor_f21_wod tun_device:chr_file ioctl { TUNGETIFF TUNSETIFF };
+allow vendor_f21_ipsec_mon self:key_socket { read write create setopt };
+allow vendor_f21_ipsec_mon self:udp_socket { ioctl create };
+allowxperm vendor_f21_ipsec_mon self:udp_socket ioctl { 0x89f0 0x89f2 };
+
+# Limit writes to network messages for bearer setup and teardown.
+allow { vendor_f21_wod vendor_f21_wod_helper vendor_f21_ipsec_mon } self:netlink_route_socket {
+    create getattr read write bind connect getopt setopt nlmsg_read nlmsg_write nlmsg
+};
+allowxperm { vendor_f21_wod vendor_f21_wod_helper vendor_f21_ipsec_mon } self:netlink_route_socket nlmsg {
+    RTM_GETLINK RTM_NEWLINK RTM_GETADDR RTM_NEWADDR RTM_DELADDR
+    RTM_GETROUTE RTM_NEWROUTE RTM_DELROUTE RTM_GETRULE RTM_NEWRULE RTM_DELRULE
+};
+allow { vendor_f21_wod vendor_f21_wod_helper vendor_f21_ipsec_mon } self:netlink_xfrm_socket {
+    create getattr read write bind getopt setopt nlmsg_read nlmsg_write nlmsg
+};
+allowxperm { vendor_f21_wod vendor_f21_wod_helper vendor_f21_ipsec_mon } self:netlink_xfrm_socket nlmsg {
+    XFRM_MSG_NEWSA XFRM_MSG_DELSA XFRM_MSG_GETSA XFRM_MSG_UPDSA XFRM_MSG_ALLOCSPI
+    XFRM_MSG_NEWPOLICY XFRM_MSG_DELPOLICY XFRM_MSG_GETPOLICY XFRM_MSG_UPDPOLICY
+};
+# Android 17 already provides the automatic netutils-wrapper transition.
+allow netutils_wrapper { vendor_f21_wod vendor_f21_ipsec_mon }:fd use;
+allow netutils_wrapper vendor_f21_wod:unix_stream_socket { read write };
+allow netutils_wrapper vendor_f21_ipsec_mon:{ netlink_route_socket netlink_xfrm_socket } { read write };

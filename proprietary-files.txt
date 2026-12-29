@@ -128,6 +128,40 @@ vendor/lib64/libutinterface_custom_md.so|a2804786ce282524260a960542cc7882fb494e7
 vendor/lib64/libutinterface_md.so|4ed5eff11bbee3d83cb5604ed59da23e79b109c4
 vendor/lib64/libverno.so|8d9e72db2c8610804a88cfe211cc7e2772254d23
 
+# Wi-Fi calling - F21 USA 6.1.3, SHA-256 pins in radio/wfc.sha256
+vendor/bin/charon
+vendor/bin/epdg_wod
+vendor/bin/ipsec_mon
+vendor/bin/starter
+vendor/bin/stroke
+vendor/etc/ipsec/ipsec.conf
+vendor/etc/ipsec/ipsec.d/cacerts/DigiCertGlobalRootCA.crt
+vendor/etc/ipsec/ipsec.d/cacerts/DigiCertGlobalRootG2.crt
+vendor/etc/ipsec/ipsec.d/cacerts/DigiCertGlobalRootG3.crt
+vendor/etc/ipsec/ipsec.d/cacerts/Entrust.net_Certification_Authority_2048.cer
+vendor/etc/ipsec/ipsec.d/cacerts/GeoTrust_PCA_G3_Root.der
+vendor/etc/ipsec/ipsec.d/cacerts/GeoTrust_Primary_CA.der
+vendor/etc/ipsec/ipsec.d/cacerts/GeoTrust_Primary_CA_G2_ECC.der
+vendor/etc/ipsec/ipsec.d/cacerts/Root-R3.cer
+vendor/etc/ipsec/ipsec.d/cacerts/Root_CA_1003.crt
+vendor/etc/ipsec/ipsec.d/cacerts/VeriSignClass3G4.der
+vendor/etc/ipsec/ipsec.d/cacerts/VeriSignClass3G5.der
+vendor/etc/ipsec/ipsec.d/cacerts/VeriSignUniversalRootCertification.der
+vendor/etc/ipsec/ipsec.d/cacerts/gold.cer
+vendor/etc/ipsec/ipsec.d/cacerts/thawte.der
+vendor/etc/ipsec/ssl/openssl.cnf
+vendor/etc/ipsec/strongswan.conf
+vendor/lib64/libcharon-ss.so
+vendor/lib64/libcrypto-ss.so
+vendor/lib64/libcurl-ss.so
+vendor/lib64/libforkexecwrap.so
+vendor/lib64/libhydra.so
+vendor/lib64/libifcutils_mtk.so
+vendor/lib64/libsimaka.so
+vendor/lib64/libssl-ss.so
+vendor/lib64/libstrongswan.so
+vendor/lib64/libwo.so
+
 # Bluetooth HCI and WMT - F21 USA 6.1.3
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-mediatek|ae6de4f6016d9afc899095bd53237ba95733cd8b
 vendor/bin/wmt_launcher|d11c065c19a322f61821ad78ba7d27e8ded3dacb

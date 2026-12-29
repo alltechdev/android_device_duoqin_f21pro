@@ -112,6 +112,24 @@ def combine_packages(ctx, packages_ctx):
 main.add_pre_makefile_generation_fn(combine_packages)
 
 
+def verify_wfc():
+    root = Path(module.vendor_path) / 'proprietary'
+    manifest = Path(__file__).resolve().parent / 'radio/wfc.sha256'
+    rows = manifest.read_text().splitlines()
+    listed = (manifest.parent.parent / 'proprietary-files.txt').read_text().splitlines()
+    start = listed.index('# Wi-Fi calling - F21 USA 6.1.3, SHA-256 pins in radio/wfc.sha256') + 1
+    expected = listed[start:listed.index('', start)]
+    if (len(set(expected)) != 32 or len(rows) != 32 or
+            [row.split('  ')[-1] for row in rows] != expected):
+        raise SystemExit('Incomplete F21 USA Wi-Fi calling manifest')
+    for row in rows:
+        digest, name = row.split('  ')
+        blob = root / name
+        if (blob.is_symlink() or not blob.is_file()
+                or sha256(blob.read_bytes()).hexdigest() != digest):
+            raise SystemExit(f'Expected F21 USA 6.1.3 file at {name}')
+
+
 # The kernel loads these two files for PowerVR 1.13@5776728.
 def verify_clark():
     root = Path(module.vendor_path) / 'proprietary/vendor/firmware'
@@ -188,6 +206,7 @@ if __name__ == '__main__':
     ExtractUtils.device(module).run()
     # Makefile regeneration and incomplete copies skip postprocessing.
     verify_clark()
+    verify_wfc()
     generate_pvr_interface()
     generate_loader_interface('ut-interface', 'lib64/libutinterface_md.so',
                               'libutinterface_md', 64, 'libutinterface_custom_md')

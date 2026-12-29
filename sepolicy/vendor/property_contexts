@@ -93,3 +93,8 @@ vendor.gps.clock.type    u:object_r:vendor_f21_gps_prop:s0 exact string
 vendor.gps.gps.version    u:object_r:vendor_f21_gps_prop:s0 exact string
 vendor.connsys.driver.ready    u:object_r:vendor_f21_connsys_ready_prop:s0 exact enum yes
 vendor.audiohal.speech.shm_init    u:object_r:vendor_f21_speech_shm_prop:s0 exact bool
+
+ro.vendor.md_prop_ver    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.num_md_protocol    u:object_r:vendor_f21_md_config_prop:s0 exact string
+ro.vendor.md_apps.load_type    u:object_r:vendor_f21_md_config_prop:s0 exact string
+vendor.net.ims.ipsec.version    u:object_r:vendor_f21_ipsec_version_prop:s0 exact string
