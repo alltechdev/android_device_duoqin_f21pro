@@ -14,6 +14,14 @@ PRODUCT_BRAND := Qin
 PRODUCT_MANUFACTURER := DuoQin
 PRODUCT_MODEL := F21 Pro
 
+# Opt in to the Vanilla update channel and matching edition markers.
+ifeq ($(F21_OTA_EDITION),vanilla)
+PRODUCT_PRODUCT_PROPERTIES += lineage.updater.uri=https://alltechdev.github.io/f21_lineage_builds/ota/vanilla.json
+PRODUCT_COPY_FILES += \
+    device/duoqin/f21pro/rootdir/f21-ota-edition.vanilla:$(TARGET_COPY_OUT_SYSTEM)/etc/f21-ota-edition \
+    device/duoqin/f21pro/rootdir/f21-ota-edition.vanilla:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/f21-ota-edition
+endif
+
 # Keep authenticated ADB available during userdebug bring-up.
 ifeq ($(TARGET_BUILD_VARIANT),userdebug)
 # Soong treats any nonempty value, including false, as true.
