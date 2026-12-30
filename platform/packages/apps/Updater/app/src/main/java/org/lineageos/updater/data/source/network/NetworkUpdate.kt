@@ -105,7 +105,7 @@ internal fun NetworkUpdate.selectFile(
             file.osPatchLevel == full.osPatchLevel &&
             file.size > 0 && file.url.startsWith("https://") &&
             file.sha256 != full.sha256 && file.filename != full.filename && file.url != full.url
-    } ?: full
+    }?.takeIf { it.size < full.size } ?: full
 }
 
 fun NetworkUpdate.toUpdate(): Update {
